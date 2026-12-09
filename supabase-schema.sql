@@ -56,3 +56,18 @@ create trigger set_user_progress_updated_at
   before update on public.user_progress
   for each row
   execute function public.handle_user_progress_updated_at();
+
+-- Enable Supabase Realtime replication for instant phone <-> laptop sync
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'user_progress'
+  ) then
+    alter publication supabase_realtime add table public.user_progress;
+  end if;
+end;
+$$;
