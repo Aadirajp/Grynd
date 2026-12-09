@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #f2ece0;
+  --bg-panel: #eae2d3;
+  --grid-minor: #dfd6c5;
+  --grid-major: #cfc4af;
+  --ink-primary: #1e1916;
+  --ink-espresso: #271f1b;
+  --ink-secondary: #66594e;
+  --ink-terracotta: #c85a32;
+  --ink-amber: #c9821e;
+  --ink-teal: #2b6e6e;
+  --border-hairline: #c2b59f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Architectural Drafting Sheet Graph Paper */
