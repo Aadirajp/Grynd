@@ -54,3 +54,35 @@ export interface SupplementaryVideo {
   youtubeUrl: string;
   durationSeconds: number;
   durationFormatted: string;
+}
+
+export interface CustomDaySpec {
+  id: string;
+  dayNumber: number;
+  title: string;
+  subtitle: string;
+  topic: string;
+  milestone: MilestoneKey;
+  phase: PhaseId;
+  video: SupplementaryVideo;
+  drills: DrillItem[];
+}
+
+export interface OopPitStopSpec {
+  id: string;
+  title: string;
+  subtitle: string;
+  topic: string;
+  milestone: MilestoneKey;
+  phase: PhaseId;
+  insertBeforeVideoIndex: number;
+  video: SupplementaryVideo;
+  checklist: DrillItem[];
+}
+
+export interface CurriculumData {
+  playlistTitle: string;
+  playlistUrl: string;
+  sheryiansPlaylistUrl: string;
+  generatedAt: string;
+  totalVideos: number;
