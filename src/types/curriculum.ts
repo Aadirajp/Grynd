@@ -86,3 +86,21 @@ export interface CurriculumData {
   sheryiansPlaylistUrl: string;
   generatedAt: string;
   totalVideos: number;
+  totalDurationSeconds: number;
+  warmupDays: CustomDaySpec[];
+  oopPitStop: OopPitStopSpec;
+  videos: CurriculumVideo[];
+}
+
+export type DailyLoad = 2 | 3 | 4;
+export type ViewMode = 'today' | 'roadmap' | 'revision';
+export type MobileTab = 'today' | 'ascent' | 'roadmap' | 'revision';
+export type SyncStatus = 'SYNCED' | 'SAVING...' | 'OFFLINE' | 'LOCAL';
+
+export interface UserProgressState {
+  completed_ids: string[];
+  revision_ids: string[];
+  skipped_dates: string[];
+  daily_load: DailyLoad;
+  start_date: string; // YYYY-MM-DD
+}
