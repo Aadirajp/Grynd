@@ -38,3 +38,21 @@ create policy "Users can update own progress"
 create policy "Users can delete own progress"
   on public.user_progress
   for delete
+  using (auth.uid() = user_id);
+
+-- Automatically maintain updated_at on updates
+create or replace function public.handle_user_progress_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists set_user_progress_updated_at on public.user_progress;
+create trigger set_user_progress_updated_at
+  before update on public.user_progress
+  for each row
+  execute function public.handle_user_progress_updated_at();
