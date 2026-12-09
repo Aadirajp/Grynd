@@ -53,3 +53,33 @@ body {
   font-family: "Space Grotesk", sans-serif;
 }
 
+.font-mono-tech {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-btn {
+  border-radius: 3px;
+  border: 1px solid var(--ink-primary);
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  cursor: pointer;
+}
+
+.draft-btn:hover:not(:disabled) {
+  background-color: var(--bg-panel);
+}
+
+.draft-btn-active {
+  background-color: var(--ink-primary);
+  color: var(--bg-paper);
+}
+
+.draft-btn-active:hover:not(:disabled) {
+  background-color: var(--ink-espresso);
+}
+
+.draft-card {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: 3px;
+}
