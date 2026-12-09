@@ -23,3 +23,34 @@ export interface PracticeLink {
   difficulty: Difficulty;
 }
 
+export interface CurriculumVideo {
+  id: string;
+  index: number;
+  title: string;
+  youtubeUrl: string;
+  leetcodeUrl: string;
+  questionTitle: string;
+  durationSeconds: number;
+  durationFormatted: string;
+  topic: string;
+  milestone: MilestoneKey;
+  phase: PhaseId;
+  kind: 'problem' | 'concept';
+  practiceLink: PracticeLink | null;
+}
+
+export interface DrillItem {
+  id: string;
+  title: string;
+  description: string;
+  youtubeUrl: string;
+  leetcodeUrl: string;
+  questionTitle: string;
+}
+
+export interface SupplementaryVideo {
+  id: string;
+  title: string;
+  youtubeUrl: string;
+  durationSeconds: number;
+  durationFormatted: string;
