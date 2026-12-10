@@ -33,3 +33,48 @@ def normalize_difficulty(raw: str | None) -> str:
 def classify_video_meta(idx: int, title: str) -> tuple[str, str, str]:
     """Return (topic, milestone, phase) for playlist video 1..230."""
     if idx <= 30:
+        phase = "basics"
+    elif idx <= 122:
+        phase = "foundations"
+    else:
+        phase = "advanced"
+
+    if idx <= 9:
+        return ("Complexity & Math", "WARMUP", phase)
+    if idx <= 11:
+        return ("Hashing", "HASHING", phase)
+    if idx <= 18:
+        return ("Recursion", "RECURSION", phase)
+    if idx <= 23:
+        return ("Sorting", "ARRAYS", phase)
+    if idx <= 45:
+        return ("Arrays & Matrices", "ARRAYS", phase)
+    if idx <= 54:
+        return ("Binary Search", "ARRAYS", phase)
+    if idx <= 69:
+        return ("Linked Lists", "LINKED LISTS", phase)
+    if idx <= 74:
+        return ("Bit Manipulation", "HASHING", phase)
+    if idx <= 87:
+        return ("Backtracking", "RECURSION", phase)
+    if idx <= 99:
+        return ("Stacks & Queues", "LINKED LISTS", phase)
+    if idx <= 103:
+        return ("Sliding Window", "STRINGS", phase)
+    if idx <= 111:
+        return ("Greedy", "ARRAYS", phase)
+    if idx <= 122:
+        return ("Binary Trees", "TREES", phase)
+    if idx <= 167:
+        return ("Graphs", "GRAPHS", phase)
+    if idx <= 179:
+        return ("Binary Search Trees", "TREES", phase)
+    if idx <= 189:
+        return ("Heaps & Priority Queue", "TREES", phase)
+    if idx <= 216:
+        return ("Dynamic Programming", "GRAPHS", phase)
+    if idx <= 226:
+        return ("Strings", "STRINGS", phase)
+    return ("Tries", "TREES", phase)
+
+
