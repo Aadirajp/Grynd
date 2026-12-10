@@ -223,3 +223,78 @@ CLOSEST_LC_BY_INDEX: dict[int, str] = {
     228: "208",  # Implement Trie II -> Implement Trie (Prefix Tree)
     229: "14",   # Complete String -> Longest Common Prefix
     230: "1698", # Count Distinct Substrings -> Number of Distinct Substrings in a String
+}
+
+GFG_MAP: dict[int, tuple[str, str, str, str]] = {
+    8:   ("armstrong-numbers2727", "https://www.geeksforgeeks.org/problems/armstrong-numbers2727/1", "Armstrong Numbers", "Easy"),
+    15:  ("factorial5739", "https://www.geeksforgeeks.org/problems/factorial5739/1", "Factorial", "Easy"),
+    16:  ("reverse-an-array", "https://www.geeksforgeeks.org/problems/reverse-an-array/1", "Reverse an Array", "Easy"),
+    24:  ("largest-element-in-array4009", "https://www.geeksforgeeks.org/problems/largest-element-in-array4009/1", "Largest Element in Array", "Easy"),
+    25:  ("second-largest3735", "https://www.geeksforgeeks.org/problems/second-largest3735/1", "Second Largest", "Easy"),
+    26:  ("check-if-an-array-is-sorted0701", "https://www.geeksforgeeks.org/problems/check-if-an-array-is-sorted0701/1", "Check if array is sorted", "Easy"),
+    32:  ("union-of-two-sorted-arrays-1587115621", "https://www.geeksforgeeks.org/problems/union-of-two-sorted-arrays-1587115621/1", "Union of 2 Sorted Arrays", "Medium"),
+    47:  ("implement-lower-bound", "https://www.geeksforgeeks.org/problems/implement-lower-bound/1", "Implement Lower Bound", "Easy"),
+    49:  ("ceil-the-floor2802", "https://www.geeksforgeeks.org/problems/ceil-the-floor2802/1", "Ceil The Floor", "Easy"),
+    51:  ("number-of-occurrence2259", "https://www.geeksforgeeks.org/problems/number-of-occurrence2259/1", "Number of occurrence", "Medium"),
+    61:  ("find-length-of-loop", "https://www.geeksforgeeks.org/problems/find-length-of-loop/1", "Find length of Loop", "Medium"),
+    66:  ("reverse-a-doubly-linked-list", "https://www.geeksforgeeks.org/problems/reverse-a-doubly-linked-list/1", "Reverse a Doubly Linked List", "Easy"),
+    67:  ("delete-all-occurrences-of-a-given-key-in-a-doubly-linked-list", "https://www.geeksforgeeks.org/problems/delete-all-occurrences-of-a-given-key-in-a-doubly-linked-list/1", "Delete all occurrences of a given key in DLL", "Medium"),
+    68:  ("find-pairs-with-given-sum-in-doubly-linked-list", "https://www.geeksforgeeks.org/problems/find-pairs-with-given-sum-in-doubly-linked-list/1", "Find pairs with given sum in DLL", "Easy"),
+    69:  ("remove-duplicates-from-a-sorted-doubly-linked-list", "https://www.geeksforgeeks.org/problems/remove-duplicates-from-a-sorted-doubly-linked-list/1", "Remove duplicates from a sorted DLL", "Easy"),
+    77:  ("check-if-there-exists-a-subsequence-with-sum-k", "https://www.geeksforgeeks.org/problems/check-if-there-exists-a-subsequence-with-sum-k/1", "Check if there exists a subsequence with sum K", "Medium"),
+    78:  ("perfect-sum-problem5633", "https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1", "Perfect Sum Problem", "Medium"),
+    79:  ("generate-all-binary-strings", "https://www.geeksforgeeks.org/problems/generate-all-binary-strings/1", "Generate all binary strings", "Medium"),
+    83:  ("subset-sums2234", "https://www.geeksforgeeks.org/problems/subset-sums2234/1", "Subset Sums", "Medium"),
+    87:  ("rat-in-a-maze-problem", "https://www.geeksforgeeks.org/problems/rat-in-a-maze-problem/1", "Rat in a Maze Problem", "Medium"),
+    97:  ("next-larger-element-1587115620", "https://www.geeksforgeeks.org/problems/next-larger-element-1587115620/1", "Next Greater Element", "Medium"),
+    105: ("fractional-knapsack-1587115620", "https://www.geeksforgeeks.org/problems/fractional-knapsack-1587115620/1", "Fractional Knapsack", "Medium"),
+    106: ("-minimum-number-of-coins4426", "https://www.geeksforgeeks.org/problems/-minimum-number-of-coins4426/1", "Minimum number of Coins", "Easy"),
+    108: ("activity-selection-1587115620", "https://www.geeksforgeeks.org/problems/n-meetings-in-one-room-1587115620/1", "N meetings in one room", "Easy"),
+    111: ("minimum-platforms-1587115620", "https://www.geeksforgeeks.org/problems/minimum-platforms-1587115620/1", "Minimum Platforms", "Medium"),
+    120: ("top-view-of-binary-tree", "https://www.geeksforgeeks.org/problems/top-view-of-binary-tree/1", "Top View of Binary Tree", "Medium"),
+    121: ("bottom-view-of-binary-tree", "https://www.geeksforgeeks.org/problems/bottom-view-of-binary-tree/1", "Bottom View of Binary Tree", "Medium"),
+    126: ("bfs-traversal-of-graph", "https://www.geeksforgeeks.org/problems/bfs-traversal-of-graph/1", "BFS of graph", "Easy"),
+    127: ("depth-first-traversal-for-a-graph", "https://www.geeksforgeeks.org/problems/depth-first-traversal-for-a-graph/1", "DFS of Graph", "Easy"),
+    130: ("detect-cycle-in-an-undirected-graph", "https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1", "Undirected Graph Cycle (BFS)", "Medium"),
+    131: ("detect-cycle-in-an-undirected-graph", "https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1", "Undirected Graph Cycle (DFS)", "Medium"),
+    138: ("number-of-distinct-islands", "https://www.geeksforgeeks.org/problems/number-of-distinct-islands/1", "Number of Distinct Islands", "Medium"),
+    140: ("topological-sort", "https://www.geeksforgeeks.org/problems/topological-sort/1", "Topological sort (DFS)", "Medium"),
+    141: ("detect-cycle-in-a-directed-graph", "https://www.geeksforgeeks.org/problems/detect-cycle-in-a-directed-graph/1", "Directed Graph Cycle (DFS)", "Medium"),
+    142: ("topological-sort", "https://www.geeksforgeeks.org/problems/topological-sort/1", "Topological sort (Kahn's BFS)", "Medium"),
+    143: ("detect-cycle-in-a-directed-graph", "https://www.geeksforgeeks.org/problems/detect-cycle-in-a-directed-graph/1", "Directed Graph Cycle (Kahn's)", "Medium"),
+    147: ("alien-dictionary", "https://www.geeksforgeeks.org/problems/alien-dictionary/1", "Alien Dictionary", "Hard"),
+    148: ("shortest-path-in-undirected-graph-having-unit-distance", "https://www.geeksforgeeks.org/problems/shortest-path-in-undirected-graph-having-unit-distance/1", "Shortest Path in Undirected Graph", "Medium"),
+    149: ("shortest-path-in-directed-acyclic-graph", "https://www.geeksforgeeks.org/problems/shortest-path-in-directed-acyclic-graph/1", "Shortest Path in Directed Acyclic Graph", "Medium"),
+    150: ("implementing-dijkstra-set-1-adjacency-matrix", "https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1", "Dijkstra Algorithm", "Medium"),
+    153: ("shortest-path-in-weighted-undirected-graph", "https://www.geeksforgeeks.org/problems/shortest-path-in-weighted-undirected-graph/1", "Shortest Path in Weighted Undirected Graph", "Medium"),
+    157: ("minimum-multiplications-to-reach-end", "https://www.geeksforgeeks.org/problems/minimum-multiplications-to-reach-end/1", "Minimum Multiplications to reach End", "Medium"),
+    159: ("distance-from-the-source-bellman-ford-algorithm", "https://www.geeksforgeeks.org/problems/distance-from-the-source-bellman-ford-algorithm/1", "Bellman-Ford", "Medium"),
+    160: ("implementing-floyd-warshall2042", "https://www.geeksforgeeks.org/problems/implementing-floyd-warshall2042/1", "Floyd Warshall", "Medium"),
+    163: ("minimum-spanning-tree", "https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1", "Minimum Spanning Tree (Prim's)", "Medium"),
+    165: ("minimum-spanning-tree-kruskals-algorithm", "https://www.geeksforgeeks.org/problems/minimum-spanning-tree-kruskals-algorithm/1", "Minimum Spanning Tree (Kruskal's)", "Medium"),
+    170: ("minimum-element-in-bst", "https://www.geeksforgeeks.org/problems/minimum-element-in-bst/1", "Minimum element in BST", "Easy"),
+    171: ("implementing-ceil-in-bst", "https://www.geeksforgeeks.org/problems/implementing-ceil-in-bst/1", "Ceil in BST", "Easy"),
+    172: ("closest-neighbor-in-bst", "https://www.geeksforgeeks.org/problems/floor-in-bst/1", "Floor in BST", "Easy"),
+    179: ("predecessor-and-successor", "https://www.geeksforgeeks.org/problems/predecessor-and-successor/1", "Predecessor and Successor", "Medium"),
+    184: ("does-array-represent-heap4345", "https://www.geeksforgeeks.org/problems/does-array-represent-heap4345/1", "Does array represent Heap", "Easy"),
+    186: ("convert-min-heap-to-max-heap-1666385109", "https://www.geeksforgeeks.org/problems/convert-min-heap-to-max-heap-1666385109/1", "Convert Min Heap to Max Heap", "Medium"),
+    192: ("geek-jump", "https://www.geeksforgeeks.org/problems/geek-jump/1", "Geek Jump (Frog Jump)", "Easy"),
+    195: ("geeks-training", "https://www.geeksforgeeks.org/problems/geeks-training/1", "Geek's Training", "Medium"),
+    203: ("subset-sum-problem-1611555638", "https://www.geeksforgeeks.org/problems/subset-sum-problem-1611555638/1", "Subset Sum Problem", "Medium"),
+    204: ("minimum-sum-partition3317", "https://www.geeksforgeeks.org/problems/minimum-sum-partition3317/1", "Minimum sum partition", "Hard"),
+    205: ("perfect-sum-problem5633", "https://www.geeksforgeeks.org/problems/perfect-sum-problem5633/1", "Perfect Sum Problem", "Medium"),
+    206: ("partitions-with-given-difference", "https://www.geeksforgeeks.org/problems/partitions-with-given-difference/1", "Partitions with Given Difference", "Medium"),
+    207: ("0-1-knapsack-problem0945", "https://www.geeksforgeeks.org/problems/0-1-knapsack-problem0945/1", "0 - 1 Knapsack Problem", "Medium"),
+    210: ("longest-common-substring1452", "https://www.geeksforgeeks.org/problems/longest-common-substring1452/1", "Longest Common Substring", "Medium"),
+}
+
+
+def build():
+    dsa_data = json.loads((CACHE_DIR / "code_and_debug_dsa.json").read_text(encoding="utf-8"))
+    lc_list = json.loads((CACHE_DIR / "leetcode_all.json").read_text(encoding="utf-8"))
+    lc_by_id = {str(q["frontendQuestionId"]): q for q in lc_list}
+
+    # Reuse already-verified GFG URLs from existing curriculum.json if available to avoid unnecessary network calls
+    existing_gfg: dict[int, tuple[str, str, str]] = {}
+    if OUT_PATH.exists():
+        try:
