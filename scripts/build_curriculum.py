@@ -298,3 +298,183 @@ def build():
     existing_gfg: dict[int, tuple[str, str, str]] = {}
     if OUT_PATH.exists():
         try:
+            old = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+            for v in old.get("videos", []):
+                pl = v.get("practiceLink")
+                if pl and pl.get("platform") == "gfg" and pl.get("url"):
+                    existing_gfg[v["index"]] = (pl["url"], pl["title"], pl["difficulty"])
+        except Exception:
+            pass
+
+    gfg_verified: dict[int, tuple[str, str, str]] = dict(existing_gfg)
+    missing_gfg = [idx for idx in GFG_MAP if idx not in gfg_verified]
+    if missing_gfg:
+        session = requests.Session()
+        session.headers.update({"User-Agent": "Mozilla/5.0"})
+        for idx in missing_gfg:
+            slug, fallback_url, fallback_title, fallback_diff = GFG_MAP[idx]
+            try:
+                r = session.get(
+                    f"https://practiceapi.geeksforgeeks.org/api/latest/problems/{slug}/",
+                    timeout=10,
+                )
+                if r.status_code == 200 and r.json().get("results"):
+                    res = r.json()["results"]
+                    gfg_verified[idx] = (
+                        f"https://www.geeksforgeeks.org/problems/{res['slug']}/1",
+                        res.get("problem_name") or fallback_title,
+                        normalize_difficulty(res.get("difficulty") or fallback_diff),
+                    )
+                    continue
+            except Exception:
+                pass
+            gfg_verified[idx] = (fallback_url, fallback_title, fallback_diff)
+
+    videos = []
+    total_dur = 0
+    for idx, entry in enumerate(dsa_data["entries"], 1):
+        title = entry["title"].strip().rstrip('"')
+        dur = int(entry.get("duration") or 0)
+        total_dur += dur
+        yt_url = entry.get("url") or f"https://www.youtube.com/watch?v={entry['id']}"
+        topic, milestone, phase = classify_video_meta(idx, title)
+
+        practice_link = None
+        kind = "concept"
+        leetcode_url = ""
+        question_title = ""
+
+        # Primary LeetCode match
+        lc_id = EXPLICIT_LC_OVERRIDES.get(idx)
+        if not lc_id:
+            m = re.findall(r"(?:leetcode|lc)\s*#?\s*(\d+)", title, re.I)
+            if m:
+                lc_id = m[0]
+
+        if idx in gfg_verified:
+            url, pname, pdiff = gfg_verified[idx]
+            slug = url.rstrip("/").split("/")[-2] if url.endswith("/1") else url.rstrip("/").split("/")[-1]
+            practice_link = {
+                "platform": "gfg",
+                "title": pname,
+                "slug": slug,
+                "url": url,
+                "difficulty": pdiff,
+            }
+            kind = "problem"
+            # Attach closest matching LeetCode problem or search link alongside GFG
+            closest_id = CLOSEST_LC_BY_INDEX.get(idx)
+            if closest_id and closest_id in lc_by_id:
+                q = lc_by_id[closest_id]
+                leetcode_url = f"https://leetcode.com/problems/{q['titleSlug']}/"
+                question_title = f"LC #{q['frontendQuestionId']}: {q['title']}"
+            else:
+                leetcode_url = f"https://leetcode.com/problemset/?search={quote_plus(pname)}"
+                question_title = f"LeetCode Search: {pname}"
+        elif lc_id and lc_id in lc_by_id:
+            q = lc_by_id[lc_id]
+            practice_link = {
+                "platform": "leetcode",
+                "number": str(q["frontendQuestionId"]),
+                "title": q["title"],
+                "slug": q["titleSlug"],
+                "url": f"https://leetcode.com/problems/{q['titleSlug']}/",
+                "difficulty": normalize_difficulty(q["difficulty"]),
+            }
+            kind = "problem"
+            leetcode_url = practice_link["url"]
+            question_title = f"LC #{q['frontendQuestionId']}: {q['title']}"
+        else:
+            # Concept video: attach closest verified LeetCode problem or topic search
+            closest_id = CLOSEST_LC_BY_INDEX.get(idx)
+            if closest_id and closest_id in lc_by_id:
+                q = lc_by_id[closest_id]
+                leetcode_url = f"https://leetcode.com/problems/{q['titleSlug']}/"
+                question_title = f"LC #{q['frontendQuestionId']}: {q['title']}"
+            else:
+                leetcode_url = f"https://leetcode.com/problemset/?search={quote_plus(topic)}"
+                question_title = f"LeetCode Practice: {topic}"
+
+        videos.append({
+            "id": f"v-{idx:03d}",
+            "index": idx,
+            "title": title,
+            "youtubeUrl": yt_url,
+            "leetcodeUrl": leetcode_url,
+            "questionTitle": question_title,
+            "durationSeconds": dur,
+            "durationFormatted": format_duration(dur),
+            "topic": topic,
+            "milestone": milestone,
+            "phase": phase,
+            "kind": kind,
+            "practiceLink": practice_link,
+        })
+
+    sheryians_url = "https://www.youtube.com/watch?v=_aWbUudZ5Yo"
+    loops_yt = f"{sheryians_url}&t=8174s"
+    functions_yt = f"{sheryians_url}&t=14782s"
+    lists_yt = f"{sheryians_url}&t=16418s"
+    strings_yt = f"{sheryians_url}&t=2068s"
+    collections_yt = f"{sheryians_url}&t=19020s"
+    oop_yt = f"{sheryians_url}&t=26657s"
+
+    def lc_url_from_id(qid: str) -> tuple[str, str]:
+        q = lc_by_id[qid]
+        return (
+            f"https://leetcode.com/problems/{q['titleSlug']}/",
+            f"LC #{q['frontendQuestionId']}: {q['title']}",
+        )
+
+    curriculum = {
+        "playlistTitle": dsa_data.get("title") or "DSA in Python - Complete Course",
+        "playlistUrl": "https://www.youtube.com/playlist?list=PLhR2IpV1b2FwWwviBHRrR118YAaSlyhTU",
+        "sheryiansPlaylistUrl": "https://www.youtube.com/playlist?list=PLaldQ9PzZd9qPYGj4aWUXitBlfWz72e9m",
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "totalVideos": len(videos),
+        "totalDurationSeconds": total_dur,
+        "warmupDays": [
+            {
+                "id": "warmup-day-1",
+                "dayNumber": 1,
+                "title": "Warm-Up Day 01: Loops & Functions",
+                "subtitle": "Revise core Python iteration, conditionals, and clean function decomposition.",
+                "topic": "Python Warm-Up",
+                "milestone": "WARMUP",
+                "phase": "basics",
+                "video": {
+                    "id": "sheryians-loops-functions",
+                    "title": "Loops & Functions in Python (Sheryians AI School Python Course)",
+                    "youtubeUrl": loops_yt,
+                    "durationSeconds": 3498,
+                    "durationFormatted": format_duration(3498),
+                },
+                "drills": [
+                    {
+                        "id": "d1-prime",
+                        "title": "Prime Check",
+                        "description": "Check if N is prime in O(sqrt(N)) using a clean helper function.",
+                        "youtubeUrl": loops_yt,
+                        "leetcodeUrl": lc_url_from_id("204")[0],
+                        "questionTitle": lc_url_from_id("204")[1],
+                    },
+                    {
+                        "id": "d1-factorial",
+                        "title": "Factorial",
+                        "description": "Compute N! iteratively using a for-loop without recursion.",
+                        "youtubeUrl": loops_yt,
+                        "leetcodeUrl": lc_url_from_id("172")[0],
+                        "questionTitle": lc_url_from_id("172")[1],
+                    },
+                    {
+                        "id": "d1-fibonacci",
+                        "title": "Fibonacci up to N",
+                        "description": "Print/return all Fibonacci terms <= N using two state variables.",
+                        "youtubeUrl": functions_yt,
+                        "leetcodeUrl": lc_url_from_id("509")[0],
+                        "questionTitle": lc_url_from_id("509")[1],
+                    },
+                    {
+                        "id": "d1-reverse-num",
+                        "title": "Reverse Number",
+                        "description": "Reverse an integer mathematically with % 10 and // 10.",
