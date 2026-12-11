@@ -3,8 +3,8 @@
   "playlistUrl": "https://www.youtube.com/playlist?list=PLhR2IpV1b2FwWwviBHRrR118YAaSlyhTU",
   "sheryiansPlaylistUrl": "https://www.youtube.com/playlist?list=PLaldQ9PzZd9qPYGj4aWUXitBlfWz72e9m",
   "generatedAt": "2026-12-16T19:54:42.302762+00:00",
-  "totalVideos": 69,
-  "totalDurationSeconds": 74471,
+  "totalVideos": 74,
+  "totalDurationSeconds": 80460,
   "warmupDays": [],
   "oopPitStop": {
     "id": "oop-pit-stop",
@@ -1357,6 +1357,102 @@
         "slug": "remove-duplicates-from-a-sorted-doubly-linked-list",
         "url": "https://www.geeksforgeeks.org/problems/remove-duplicates-from-a-sorted-doubly-linked-list/1",
         "difficulty": "Easy"
+      }
+    },
+    {
+      "id": "v-070",
+      "index": 70,
+      "title": "DSA in Python - Introduction to Bit Manipulation | AND, OR, XOR, NOT, Shift Operations - Part 64",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ZwWRAmdGoHo",
+      "leetcodeUrl": "https://leetcode.com/problems/single-number/",
+      "questionTitle": "LC #136: Single Number",
+      "durationSeconds": 2023,
+      "durationFormatted": "33:43",
+      "topic": "Bit Manipulation",
+      "milestone": "HASHING",
+      "phase": "foundations",
+      "kind": "concept",
+      "practiceLink": null
+    },
+    {
+      "id": "v-071",
+      "index": 71,
+      "title": "DSA in Python - Bit Manipulation Basics | Swapping, Setting, Clearing, Toggling Bits - Part 65",
+      "youtubeUrl": "https://www.youtube.com/watch?v=RPXY-k9DSnE",
+      "leetcodeUrl": "https://leetcode.com/problems/number-of-1-bits/",
+      "questionTitle": "LC #191: Number of 1 Bits",
+      "durationSeconds": 1981,
+      "durationFormatted": "33:01",
+      "topic": "Bit Manipulation",
+      "milestone": "HASHING",
+      "phase": "foundations",
+      "kind": "concept",
+      "practiceLink": null
+    },
+    {
+      "id": "v-072",
+      "index": 72,
+      "title": "DSA in Python - Minimum Bit Flips to Convert Number | Bit Manipulation | Leetcode 2220 - Part 66",
+      "youtubeUrl": "https://www.youtube.com/watch?v=F7eooluRQrU",
+      "leetcodeUrl": "https://leetcode.com/problems/minimum-bit-flips-to-convert-number/",
+      "questionTitle": "LC #2220: Minimum Bit Flips to Convert Number",
+      "durationSeconds": 582,
+      "durationFormatted": "9:42",
+      "topic": "Bit Manipulation",
+      "milestone": "HASHING",
+      "phase": "foundations",
+      "kind": "problem",
+      "practiceLink": {
+        "platform": "leetcode",
+        "number": "2220",
+        "title": "Minimum Bit Flips to Convert Number",
+        "slug": "minimum-bit-flips-to-convert-number",
+        "url": "https://leetcode.com/problems/minimum-bit-flips-to-convert-number/",
+        "difficulty": "Easy"
+      }
+    },
+    {
+      "id": "v-073",
+      "index": 73,
+      "title": "DSA in Python - Single Number | Bit Manipulation & XOR Trick | Leetcode 136 - Part 67 [Hindi]",
+      "youtubeUrl": "https://www.youtube.com/watch?v=K0YpJf2UqN4",
+      "leetcodeUrl": "https://leetcode.com/problems/single-number/",
+      "questionTitle": "LC #136: Single Number",
+      "durationSeconds": 493,
+      "durationFormatted": "8:13",
+      "topic": "Bit Manipulation",
+      "milestone": "HASHING",
+      "phase": "foundations",
+      "kind": "problem",
+      "practiceLink": {
+        "platform": "leetcode",
+        "number": "136",
+        "title": "Single Number",
+        "slug": "single-number",
+        "url": "https://leetcode.com/problems/single-number/",
+        "difficulty": "Easy"
+      }
+    },
+    {
+      "id": "v-074",
+      "index": 74,
+      "title": "DSA in Python - Generate Subsets Using Bit Manipulation | Power Set | Leetcode 78 - Part 68 [Hindi]",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Cytbo-kPJ3A",
+      "leetcodeUrl": "https://leetcode.com/problems/subsets/",
+      "questionTitle": "LC #78: Subsets",
+      "durationSeconds": 910,
+      "durationFormatted": "15:10",
+      "topic": "Bit Manipulation",
+      "milestone": "HASHING",
+      "phase": "foundations",
+      "kind": "problem",
+      "practiceLink": {
+        "platform": "leetcode",
+        "number": "78",
+        "title": "Subsets",
+        "slug": "subsets",
+        "url": "https://leetcode.com/problems/subsets/",
+        "difficulty": "Medium"
       }
     }
   ]
