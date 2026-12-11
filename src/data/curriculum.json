@@ -3,8 +3,8 @@
   "playlistUrl": "https://www.youtube.com/playlist?list=PLhR2IpV1b2FwWwviBHRrR118YAaSlyhTU",
   "sheryiansPlaylistUrl": "https://www.youtube.com/playlist?list=PLaldQ9PzZd9qPYGj4aWUXitBlfWz72e9m",
   "generatedAt": "2026-12-16T19:54:42.302762+00:00",
-  "totalVideos": 18,
-  "totalDurationSeconds": 16271,
+  "totalVideos": 23,
+  "totalDurationSeconds": 22890,
   "warmupDays": [],
   "oopPitStop": {
     "id": "oop-pit-stop",
@@ -332,6 +332,81 @@
         "url": "https://leetcode.com/problems/fibonacci-number/",
         "difficulty": "Easy"
       }
+    },
+    {
+      "id": "v-019",
+      "index": 19,
+      "title": "DSA in Python Course - Selection Sort in Python - Part 19 [Hindi] | Code & Debug",
+      "youtubeUrl": "https://www.youtube.com/watch?v=X8pZMsEIvJk",
+      "leetcodeUrl": "https://leetcode.com/problems/sort-an-array/",
+      "questionTitle": "LC #912: Sort an Array",
+      "durationSeconds": 793,
+      "durationFormatted": "13:13",
+      "topic": "Sorting",
+      "milestone": "ARRAYS",
+      "phase": "basics",
+      "kind": "concept",
+      "practiceLink": null
+    },
+    {
+      "id": "v-020",
+      "index": 20,
+      "title": "DSA in Python Course - Bubble Sort in Python - Part 20 [Hindi] | Code & Debug",
+      "youtubeUrl": "https://www.youtube.com/watch?v=M6Vg8SmGMA8",
+      "leetcodeUrl": "https://leetcode.com/problems/sort-an-array/",
+      "questionTitle": "LC #912: Sort an Array",
+      "durationSeconds": 1063,
+      "durationFormatted": "17:43",
+      "topic": "Sorting",
+      "milestone": "ARRAYS",
+      "phase": "basics",
+      "kind": "concept",
+      "practiceLink": null
+    },
+    {
+      "id": "v-021",
+      "index": 21,
+      "title": "DSA in Python Course - Insertion Sort in Python - Part 21 [Hindi] | Code & Debug",
+      "youtubeUrl": "https://www.youtube.com/watch?v=-CI6Lhv1fOw",
+      "leetcodeUrl": "https://leetcode.com/problems/sort-an-array/",
+      "questionTitle": "LC #912: Sort an Array",
+      "durationSeconds": 1073,
+      "durationFormatted": "17:53",
+      "topic": "Sorting",
+      "milestone": "ARRAYS",
+      "phase": "basics",
+      "kind": "concept",
+      "practiceLink": null
+    },
+    {
+      "id": "v-022",
+      "index": 22,
+      "title": "DSA in Python Course - Merge Sort in Python - Part 22 [Hindi] | Code & Debug",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ZDCoxXeksWM",
+      "leetcodeUrl": "https://leetcode.com/problems/sort-an-array/",
+      "questionTitle": "LC #912: Sort an Array",
+      "durationSeconds": 1916,
+      "durationFormatted": "31:56",
+      "topic": "Sorting",
+      "milestone": "ARRAYS",
+      "phase": "basics",
+      "kind": "concept",
+      "practiceLink": null
+    },
+    {
+      "id": "v-023",
+      "index": 23,
+      "title": "DSA in Python Course - Quick Sort Algorithm in Python - Part 23 [Hindi] | Code & Debug",
+      "youtubeUrl": "https://www.youtube.com/watch?v=77tOJ3kVeS0",
+      "leetcodeUrl": "https://leetcode.com/problems/sort-an-array/",
+      "questionTitle": "LC #912: Sort an Array",
+      "durationSeconds": 1774,
+      "durationFormatted": "29:34",
+      "topic": "Sorting",
+      "milestone": "ARRAYS",
+      "phase": "basics",
+      "kind": "concept",
+      "practiceLink": null
     }
   ]
 }
