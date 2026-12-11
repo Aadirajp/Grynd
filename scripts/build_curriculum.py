@@ -478,3 +478,183 @@ def build():
                         "id": "d1-reverse-num",
                         "title": "Reverse Number",
                         "description": "Reverse an integer mathematically with % 10 and // 10.",
+                        "youtubeUrl": loops_yt,
+                        "leetcodeUrl": lc_url_from_id("7")[0],
+                        "questionTitle": lc_url_from_id("7")[1],
+                    },
+                    {
+                        "id": "d1-sum-digits",
+                        "title": "Sum of Digits",
+                        "description": "Accumulate digit sum of an arbitrary positive integer.",
+                        "youtubeUrl": functions_yt,
+                        "leetcodeUrl": lc_url_from_id("258")[0],
+                        "questionTitle": lc_url_from_id("258")[1],
+                    },
+                ],
+            },
+            {
+                "id": "warmup-day-2",
+                "dayNumber": 2,
+                "title": "Warm-Up Day 02: Lists & Strings",
+                "subtitle": "Build muscle memory on Python indexing, slicing, and two-pointer scans.",
+                "topic": "Python Warm-Up",
+                "milestone": "WARMUP",
+                "phase": "basics",
+                "video": {
+                    "id": "sheryians-lists-strings",
+                    "title": "Lists & Strings in Python (Sheryians AI School Python Course)",
+                    "youtubeUrl": lists_yt,
+                    "durationSeconds": 3643,
+                    "durationFormatted": format_duration(3643),
+                },
+                "drills": [
+                    {
+                        "id": "d2-largest",
+                        "title": "Largest & 2nd Largest",
+                        "description": "Find largest and second largest elements in one linear pass.",
+                        "youtubeUrl": lists_yt,
+                        "leetcodeUrl": lc_url_from_id("1796")[0],
+                        "questionTitle": lc_url_from_id("1796")[1],
+                    },
+                    {
+                        "id": "d2-reverse-list",
+                        "title": "Reverse List In-Place",
+                        "description": "Reverse a list using left/right swap pointers without .reverse().",
+                        "youtubeUrl": lists_yt,
+                        "leetcodeUrl": lc_url_from_id("344")[0],
+                        "questionTitle": lc_url_from_id("344")[1],
+                    },
+                    {
+                        "id": "d2-palindrome",
+                        "title": "Palindrome Check",
+                        "description": "Verify whether a string reads identical forwards and backwards.",
+                        "youtubeUrl": strings_yt,
+                        "leetcodeUrl": lc_url_from_id("125")[0],
+                        "questionTitle": lc_url_from_id("125")[1],
+                    },
+                    {
+                        "id": "d2-vowels",
+                        "title": "Vowel / Consonant Count",
+                        "description": "Count vowels and consonants in a string ignoring spaces/punctuation.",
+                        "youtubeUrl": strings_yt,
+                        "leetcodeUrl": lc_url_from_id("1704")[0],
+                        "questionTitle": lc_url_from_id("1704")[1],
+                    },
+                    {
+                        "id": "d2-remove-target",
+                        "title": "Remove Target Occurrences",
+                        "description": "Filter/compact all occurrences of a target value without built-in remove loops.",
+                        "youtubeUrl": lists_yt,
+                        "leetcodeUrl": lc_url_from_id("27")[0],
+                        "questionTitle": lc_url_from_id("27")[1],
+                    },
+                ],
+            },
+            {
+                "id": "warmup-day-3",
+                "dayNumber": 3,
+                "title": "Gap Fill Day 03: Tuples, Sets & Dictionaries",
+                "subtitle": "Sheryians AI School Python core collections lecture + hash-structure drills.",
+                "topic": "Python Collections",
+                "milestone": "WARMUP",
+                "phase": "basics",
+                "video": {
+                    "id": "sheryians-collections",
+                    "title": "Tuples, Sets & Dictionaries (Sheryians AI School Python Course)",
+                    "youtubeUrl": collections_yt,
+                    "durationSeconds": 3984,
+                    "durationFormatted": format_duration(3984),
+                },
+                "drills": [
+                    {
+                        "id": "d3-char-freq",
+                        "title": "Character Frequency Dict",
+                        "description": "Build a frequency map from a string using dict.get(ch, 0) + 1.",
+                        "youtubeUrl": collections_yt,
+                        "leetcodeUrl": lc_url_from_id("387")[0],
+                        "questionTitle": lc_url_from_id("387")[1],
+                    },
+                    {
+                        "id": "d3-dedup-set",
+                        "title": "Deduplicate with Set",
+                        "description": "Remove duplicates from a list and compare order-preserving vs set() behavior.",
+                        "youtubeUrl": collections_yt,
+                        "leetcodeUrl": lc_url_from_id("217")[0],
+                        "questionTitle": lc_url_from_id("217")[1],
+                    },
+                    {
+                        "id": "d3-dict-items",
+                        "title": "Iterate with .items()",
+                        "description": "Traverse key-value pairs via .items() to find the max-frequency key.",
+                        "youtubeUrl": collections_yt,
+                        "leetcodeUrl": lc_url_from_id("169")[0],
+                        "questionTitle": lc_url_from_id("169")[1],
+                    },
+                ],
+            },
+        ],
+        "oopPitStop": {
+            "id": "oop-pit-stop",
+            "title": "OOP Pit Stop: Classes, Objects, __init__ & self",
+            "subtitle": "Required Python OOP checkpoint before Linked Lists & Node pointer modeling.",
+            "topic": "Python OOP",
+            "milestone": "LINKED LISTS",
+            "phase": "foundations",
+            "insertBeforeVideoIndex": 55,
+            "video": {
+                "id": "sheryians-oop",
+                "title": "Object Oriented Programming in Python (Sheryians AI School)",
+                "youtubeUrl": oop_yt,
+                "durationSeconds": 6855,
+                "durationFormatted": format_duration(6855),
+            },
+            "checklist": [
+                {
+                    "id": "oop-class",
+                    "title": "Define a Node Class",
+                    "description": "Write a minimal Node(val, next=None) class with __init__ and self.",
+                    "youtubeUrl": oop_yt,
+                    "leetcodeUrl": lc_url_from_id("707")[0],
+                    "questionTitle": lc_url_from_id("707")[1],
+                },
+                {
+                    "id": "oop-methods",
+                    "title": "Instance Methods",
+                    "description": "Attach traversal and display methods cleanly using self attributes.",
+                    "youtubeUrl": oop_yt,
+                    "leetcodeUrl": lc_url_from_id("1603")[0],
+                    "questionTitle": lc_url_from_id("1603")[1],
+                },
+            ],
+        },
+        "videos": videos,
+    }
+
+    # Strict 100% URL Guardrail Audit before writing
+    def assert_valid_url(u: str, label: str):
+        assert isinstance(u, str) and u.startswith(("http://", "https://")) and u != "#", f"Invalid URL for {label}: {u!r}"
+
+    for v in videos:
+        assert_valid_url(v["youtubeUrl"], f"{v['id']} youtubeUrl")
+        assert_valid_url(v["leetcodeUrl"], f"{v['id']} leetcodeUrl")
+        assert v["questionTitle"], f"Missing questionTitle for {v['id']}"
+
+    for w in curriculum["warmupDays"]:
+        assert_valid_url(w["video"]["youtubeUrl"], f"{w['id']} video.youtubeUrl")
+        for d in w["drills"]:
+            assert_valid_url(d["youtubeUrl"], f"{d['id']} youtubeUrl")
+            assert_valid_url(d["leetcodeUrl"], f"{d['id']} leetcodeUrl")
+            assert d["questionTitle"], f"Missing questionTitle for {d['id']}"
+
+    assert_valid_url(curriculum["oopPitStop"]["video"]["youtubeUrl"], "oopPitStop video.youtubeUrl")
+    for c in curriculum["oopPitStop"]["checklist"]:
+        assert_valid_url(c["youtubeUrl"], f"{c['id']} youtubeUrl")
+        assert_valid_url(c["leetcodeUrl"], f"{c['id']} leetcodeUrl")
+        assert c["questionTitle"], f"Missing questionTitle for {c['id']}"
+
+    OUT_PATH.write_text(json.dumps(curriculum, indent=2), encoding="utf-8")
+    print(f"Wrote {OUT_PATH} — 100% URL audit PASSED ({len(videos)} videos + all Warm-Up/OOP drills)")
+
+
+if __name__ == "__main__":
+    build()
