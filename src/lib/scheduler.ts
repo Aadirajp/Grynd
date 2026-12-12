@@ -108,3 +108,58 @@ export function getMsUntilNextISTMidnight(now: Date = new Date()): number {
   }).formatToParts(now);
 
   const h = Number(parts.find((p) => p.type === 'hour')?.value ?? '0') % 24;
+  const m = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+  const s = Number(parts.find((p) => p.type === 'second')?.value ?? '0');
+
+  const elapsedMsToday = ((h * 60 + m) * 60 + s) * 1000 + now.getMilliseconds();
+  const oneDayMs = 24 * 60 * 60 * 1000;
+  return Math.max(1000, oneDayMs - elapsedMsToday + 1000);
+}
+
+export function parseLocalDate(dateStr: string): Date {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+export function formatLocalDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function addDays(dateStr: string, offset: number): string {
+  const dt = parseLocalDate(dateStr);
+  dt.setDate(dt.getDate() + offset);
+  return formatLocalDate(dt);
+}
+
+export function formatShortDate(dateStr: string): string {
+  const dt = parseLocalDate(dateStr);
+  return dt.toLocaleDateString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+  });
+}
+
+export function formatHoursMinutes(totalSeconds: number): string {
+  const hrs = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  if (hrs === 0) return `${mins}m`;
+  return `${hrs}h ${String(mins).padStart(2, '0')}m`;
+}
+
+export function getAllTrackableUnits(curriculum: CurriculumData): string[] {
+  const warmupIds = curriculum.warmupDays.flatMap((w) => [
+    ...(w.video ? [w.video.id] : []),
+    ...w.drills.map((d) => d.id),
+  ]);
+  const oopIds = [
+    curriculum.oopPitStop.video.id,
+    ...curriculum.oopPitStop.checklist.map((c) => c.id),
+  ];
+  const videoIds = curriculum.videos.map((v) => v.id);
+  return [...warmupIds, ...oopIds, ...videoIds];
+}
+
