@@ -163,3 +163,103 @@ export function getAllTrackableUnits(curriculum: CurriculumData): string[] {
   return [...warmupIds, ...oopIds, ...videoIds];
 }
 
+interface RawPlanDay {
+  planIndex: number;
+  weekNumber: number;
+  dayOfWeek: number;
+  dayType: PlanDayType;
+  title: string;
+  subtitle: string;
+  topic: string;
+  phase: PhaseId;
+  videos: CurriculumVideo[];
+  customDay?: CustomDaySpec;
+  oopPitStop?: OopPitStopSpec;
+  revisionPoolVideos?: CurriculumVideo[];
+  trackableIds: string[];
+}
+
+export function buildPlanSequence(
+  curriculum: CurriculumData,
+  progress: UserProgressState
+): RawPlanDay[] {
+  const plan: RawPlanDay[] = [];
+  const dailyLoad = progress.daily_load;
+  const revisionSet = new Set(progress.revision_ids);
+  const completedSet = new Set(progress.completed_ids);
+
+  // Days 1-3: Custom Warm-Up & Sheryians Gap Fill
+  for (const w of curriculum.warmupDays) {
+    const trackableIds = [
+      ...(w.video ? [w.video.id] : []),
+      ...w.drills.map((d) => d.id),
+    ];
+    plan.push({
+      planIndex: plan.length + 1,
+      weekNumber: 1,
+      dayOfWeek: w.dayNumber,
+      dayType: 'warmup',
+      title: w.title,
+      subtitle: w.subtitle,
+      topic: w.topic,
+      phase: w.phase,
+      videos: [],
+      customDay: w,
+      trackableIds,
+    });
+  }
+
+  // Day 4 onward: 5 Learning Days + 2 Revision Days per 7-day cycle
+  const videos = curriculum.videos;
+  let cursor = 0;
+  let oopInserted = false;
+  let planDayCounter = 4;
+
+  const weekProblemsHistory: CurriculumVideo[][] = [[]];
+  let currentWeekProblems: CurriculumVideo[] = [];
+
+  while (cursor < videos.length || !oopInserted) {
+    const weekNumber = Math.floor((planDayCounter - 1) / 7) + 1;
+    const dayOfWeek = ((planDayCounter - 1) % 7) + 1;
+
+    if (dayOfWeek <= 5) {
+      const nextVideo = videos[cursor];
+      if (
+        !oopInserted &&
+        nextVideo &&
+        nextVideo.index >= curriculum.oopPitStop.insertBeforeVideoIndex
+      ) {
+        oopInserted = true;
+        const oop = curriculum.oopPitStop;
+        plan.push({
+          planIndex: plan.length + 1,
+          weekNumber,
+          dayOfWeek,
+          dayType: 'oop',
+          title: oop.title,
+          subtitle: oop.subtitle,
+          topic: oop.topic,
+          phase: oop.phase,
+          videos: [],
+          oopPitStop: oop,
+          trackableIds: [oop.video.id, ...oop.checklist.map((c) => c.id)],
+        });
+      } else {
+        const batch: CurriculumVideo[] = [];
+        while (batch.length < dailyLoad && cursor < videos.length) {
+          const candidate = videos[cursor];
+          if (
+            !oopInserted &&
+            candidate.index >= curriculum.oopPitStop.insertBeforeVideoIndex
+          ) {
+            break;
+          }
+          batch.push(candidate);
+          cursor++;
+        }
+
+        if (batch.length > 0) {
+          for (const v of batch) {
+            if (v.kind === 'problem') {
+              currentWeekProblems.push(v);
+            }
