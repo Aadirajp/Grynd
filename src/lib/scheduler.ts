@@ -343,3 +343,83 @@ export function buildPlanSequence(
           spacedPool.length > 0
             ? '3–4 older problems from 2–3 weeks back to lock in pattern recall.'
             : 'Spaced repetition activates once earlier weeks accumulate solved problems.',
+        topic: 'Revision II',
+        phase: spacedPool[0]?.phase ?? 'basics',
+        videos: [],
+        revisionPoolVideos: spacedPool,
+        trackableIds: spacedPool.map((v) => `rev2-w${weekNumber}-${v.id}`),
+      });
+    }
+
+    planDayCounter++;
+    if (planDayCounter > 1000) break;
+  }
+
+  return plan;
+}
+
+export function buildSchedule(
+  curriculum: CurriculumData,
+  progress: UserProgressState,
+  todayStr: string = getISTDateString()
+): ScheduleSummary {
+  const completedSet = new Set(progress.completed_ids);
+  const skippedSet = new Set(progress.skipped_dates);
+  const rawPlan = buildPlanSequence(curriculum, progress);
+
+  const scheduledDays: ScheduledDay[] = [];
+  const autoSkippedDates: string[] = [];
+
+  let currentDate = progress.start_date || DEFAULT_START_DATE;
+  let guard = 0;
+
+  for (const raw of rawPlan) {
+    while (skippedSet.has(currentDate) && guard < 1500) {
+      currentDate = addDays(currentDate, 1);
+      guard++;
+    }
+
+    const isComplete =
+      raw.trackableIds.length > 0
+        ? raw.trackableIds.every((id) => completedSet.has(id))
+        : currentDate < todayStr;
+
+    // Auto-skip past uncompleted days so missed work shifts forward without piling up onto today
+    while (currentDate < todayStr && !isComplete && guard < 1500) {
+      if (!skippedSet.has(currentDate)) {
+        autoSkippedDates.push(currentDate);
+      }
+      currentDate = addDays(currentDate, 1);
+      while (skippedSet.has(currentDate) && guard < 1500) {
+        currentDate = addDays(currentDate, 1);
+        guard++;
+      }
+      guard++;
+    }
+
+    scheduledDays.push({
+      ...raw,
+      date: currentDate,
+      isComplete,
+      isToday: currentDate === todayStr,
+      isPast: currentDate < todayStr,
+    });
+
+    if (!(isComplete && currentDate > todayStr)) {
+      currentDate = addDays(currentDate, 1);
+    }
+    guard++;
+  }
+
+  const todaySkipped = skippedSet.has(todayStr);
+  const todayDay =
+    scheduledDays.find((d) => d.date === todayStr) ??
+    scheduledDays.find((d) => !d.isComplete && d.date >= todayStr) ??
+    scheduledDays[scheduledDays.length - 1] ??
+    null;
+
+  // Video-specific counts
+  const completedVideos = curriculum.videos.filter((v) => completedSet.has(v.id));
+  const completedVideoCount = completedVideos.length;
+  const totalVideoCount = curriculum.totalVideos;
+
