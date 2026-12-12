@@ -63,6 +63,64 @@
           "questionTitle": "LC #258: Add Digits"
         }
       ]
+    },
+    {
+      "id": "warmup-day-2",
+      "dayNumber": 2,
+      "title": "Warm-Up Day 02: Lists & Strings",
+      "subtitle": "Build muscle memory on Python indexing, slicing, and two-pointer scans.",
+      "topic": "Python Warm-Up",
+      "milestone": "WARMUP",
+      "phase": "basics",
+      "video": {
+        "id": "sheryians-lists-strings",
+        "title": "Lists & Strings in Python (Sheryians AI School Python Course)",
+        "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=16418s",
+        "durationSeconds": 3643,
+        "durationFormatted": "1:00:43"
+      },
+      "drills": [
+        {
+          "id": "d2-largest",
+          "title": "Largest & 2nd Largest",
+          "description": "Find largest and second largest elements in one linear pass.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=16418s",
+          "leetcodeUrl": "https://leetcode.com/problems/second-largest-digit-in-a-string/",
+          "questionTitle": "LC #1796: Second Largest Digit in a String"
+        },
+        {
+          "id": "d2-reverse-list",
+          "title": "Reverse List In-Place",
+          "description": "Reverse a list using left/right swap pointers without .reverse().",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=16418s",
+          "leetcodeUrl": "https://leetcode.com/problems/reverse-string/",
+          "questionTitle": "LC #344: Reverse String"
+        },
+        {
+          "id": "d2-palindrome",
+          "title": "Palindrome Check",
+          "description": "Verify whether a string reads identical forwards and backwards.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=2068s",
+          "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome/",
+          "questionTitle": "LC #125: Valid Palindrome"
+        },
+        {
+          "id": "d2-vowels",
+          "title": "Vowel / Consonant Count",
+          "description": "Count vowels and consonants in a string ignoring spaces/punctuation.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=2068s",
+          "leetcodeUrl": "https://leetcode.com/problems/determine-if-string-halves-are-alike/",
+          "questionTitle": "LC #1704: Determine if String Halves Are Alike"
+        },
+        {
+          "id": "d2-remove-target",
+          "title": "Remove Target Occurrences",
+          "description": "Filter/compact all occurrences of a target value without built-in remove loops.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=16418s",
+          "leetcodeUrl": "https://leetcode.com/problems/remove-element/",
+          "questionTitle": "LC #27: Remove Element"
+        }
+      ]
     }
   ],
   "oopPitStop": {
