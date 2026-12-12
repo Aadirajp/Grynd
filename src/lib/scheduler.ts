@@ -263,3 +263,83 @@ export function buildPlanSequence(
             if (v.kind === 'problem') {
               currentWeekProblems.push(v);
             }
+          }
+          const primaryTopic = batch[0].topic;
+          const primaryPhase = batch[0].phase;
+          const startIdx = batch[0].index;
+          const endIdx = batch[batch.length - 1].index;
+          plan.push({
+            planIndex: plan.length + 1,
+            weekNumber,
+            dayOfWeek,
+            dayType: 'learn',
+            title:
+              startIdx === endIdx
+                ? `Session #${startIdx}: ${primaryTopic}`
+                : `Sessions #${startIdx}–#${endIdx}: ${primaryTopic}`,
+            subtitle: `${batch.length} video${batch.length > 1 ? 's' : ''} scheduled at ${dailyLoad}/day load.`,
+            topic: primaryTopic,
+            phase: primaryPhase,
+            videos: batch,
+            trackableIds: batch.map((v) => v.id),
+          });
+        }
+      }
+    } else if (dayOfWeek === 6) {
+      const weekFlagged = currentWeekProblems.filter((v) => revisionSet.has(v.id));
+      const anyFlagged =
+        weekFlagged.length > 0
+          ? weekFlagged
+          : videos.filter((v) => revisionSet.has(v.id)).slice(0, 4);
+
+      plan.push({
+        planIndex: plan.length + 1,
+        weekNumber,
+        dayOfWeek,
+        dayType: 'revision_needs',
+        title: `Week ${weekNumber} Revision I: Flagged Problems`,
+        subtitle:
+          anyFlagged.length > 0
+            ? 'Re-solve every problem marked Needs Revision from scratch.'
+            : 'No problems flagged this week — review notes or clear backlog.',
+        topic: 'Revision I',
+        phase: currentWeekProblems[0]?.phase ?? 'basics',
+        videos: [],
+        revisionPoolVideos: anyFlagged,
+        trackableIds: anyFlagged.map((v) => `rev1-w${weekNumber}-${v.id}`),
+      });
+    } else {
+      weekProblemsHistory[weekNumber - 1] = currentWeekProblems;
+      currentWeekProblems = [];
+
+      const twoWeeksAgo = weekProblemsHistory[weekNumber - 3] ?? [];
+      const threeWeeksAgo = weekProblemsHistory[weekNumber - 4] ?? [];
+      let spacedCandidates = [...threeWeeksAgo, ...twoWeeksAgo];
+
+      if (spacedCandidates.length === 0) {
+        spacedCandidates = weekProblemsHistory
+          .slice(0, Math.max(1, weekNumber - 1))
+          .flat()
+          .filter((v) => completedSet.has(v.id));
+      }
+
+      const spacedPool: CurriculumVideo[] = [];
+      if (spacedCandidates.length <= 4) {
+        spacedPool.push(...spacedCandidates);
+      } else {
+        const step = spacedCandidates.length / 4;
+        for (let i = 0; i < 4; i++) {
+          spacedPool.push(spacedCandidates[Math.floor(i * step)]);
+        }
+      }
+
+      plan.push({
+        planIndex: plan.length + 1,
+        weekNumber,
+        dayOfWeek,
+        dayType: 'revision_spaced',
+        title: `Week ${weekNumber} Revision II: Spaced Repetition`,
+        subtitle:
+          spacedPool.length > 0
+            ? '3–4 older problems from 2–3 weeks back to lock in pattern recall.'
+            : 'Spaced repetition activates once earlier weeks accumulate solved problems.',
