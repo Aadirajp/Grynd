@@ -5,7 +5,66 @@
   "generatedAt": "2026-12-16T19:54:42.302762+00:00",
   "totalVideos": 230,
   "totalDurationSeconds": 265447,
-  "warmupDays": [],
+  "warmupDays": [
+    {
+      "id": "warmup-day-1",
+      "dayNumber": 1,
+      "title": "Warm-Up Day 01: Loops & Functions",
+      "subtitle": "Revise core Python iteration, conditionals, and clean function decomposition.",
+      "topic": "Python Warm-Up",
+      "milestone": "WARMUP",
+      "phase": "basics",
+      "video": {
+        "id": "sheryians-loops-functions",
+        "title": "Loops & Functions in Python (Sheryians AI School Python Course)",
+        "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=8174s",
+        "durationSeconds": 3498,
+        "durationFormatted": "58:18"
+      },
+      "drills": [
+        {
+          "id": "d1-prime",
+          "title": "Prime Check",
+          "description": "Check if N is prime in O(sqrt(N)) using a clean helper function.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=8174s",
+          "leetcodeUrl": "https://leetcode.com/problems/count-primes/",
+          "questionTitle": "LC #204: Count Primes"
+        },
+        {
+          "id": "d1-factorial",
+          "title": "Factorial",
+          "description": "Compute N! iteratively using a for-loop without recursion.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=8174s",
+          "leetcodeUrl": "https://leetcode.com/problems/factorial-trailing-zeroes/",
+          "questionTitle": "LC #172: Factorial Trailing Zeroes"
+        },
+        {
+          "id": "d1-fibonacci",
+          "title": "Fibonacci up to N",
+          "description": "Print/return all Fibonacci terms <= N using two state variables.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=14782s",
+          "leetcodeUrl": "https://leetcode.com/problems/fibonacci-number/",
+          "questionTitle": "LC #509: Fibonacci Number"
+        },
+        {
+          "id": "d1-reverse-num",
+          "title": "Reverse Number",
+          "description": "Reverse an integer mathematically with % 10 and // 10.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=8174s",
+          "leetcodeUrl": "https://leetcode.com/problems/reverse-integer/",
+          "questionTitle": "LC #7: Reverse Integer"
+        },
+        {
+          "id": "d1-sum-digits",
+          "title": "Sum of Digits",
+          "description": "Accumulate digit sum of an arbitrary positive integer.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=14782s",
+          "leetcodeUrl": "https://leetcode.com/problems/add-digits/",
+          "questionTitle": "LC #258: Add Digits"
+        }
+      ]
+    }
+  ],
   "oopPitStop": {
     "id": "oop-pit-stop",
     "title": "OOP Pit Stop: Classes, Objects, __init__ & self",
