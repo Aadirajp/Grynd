@@ -180,7 +180,24 @@
       "durationSeconds": 6855,
       "durationFormatted": "1:54:15"
     },
-    "checklist": []
+    "checklist": [
+      {
+        "id": "oop-class",
+        "title": "Define a Node Class",
+        "description": "Write a minimal Node(val, next=None) class with __init__ and self.",
+        "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=26657s",
+        "leetcodeUrl": "https://leetcode.com/problems/design-linked-list/",
+        "questionTitle": "LC #707: Design Linked List"
+      },
+      {
+        "id": "oop-methods",
+        "title": "Instance Methods",
+        "description": "Attach traversal and display methods cleanly using self attributes.",
+        "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=26657s",
+        "leetcodeUrl": "https://leetcode.com/problems/design-parking-system/",
+        "questionTitle": "LC #1603: Design Parking System"
+      }
+    ]
   },
   "videos": [
     {
