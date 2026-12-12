@@ -121,6 +121,48 @@
           "questionTitle": "LC #27: Remove Element"
         }
       ]
+    },
+    {
+      "id": "warmup-day-3",
+      "dayNumber": 3,
+      "title": "Gap Fill Day 03: Tuples, Sets & Dictionaries",
+      "subtitle": "Sheryians AI School Python core collections lecture + hash-structure drills.",
+      "topic": "Python Collections",
+      "milestone": "WARMUP",
+      "phase": "basics",
+      "video": {
+        "id": "sheryians-collections",
+        "title": "Tuples, Sets & Dictionaries (Sheryians AI School Python Course)",
+        "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=19020s",
+        "durationSeconds": 3984,
+        "durationFormatted": "1:06:24"
+      },
+      "drills": [
+        {
+          "id": "d3-char-freq",
+          "title": "Character Frequency Dict",
+          "description": "Build a frequency map from a string using dict.get(ch, 0) + 1.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=19020s",
+          "leetcodeUrl": "https://leetcode.com/problems/first-unique-character-in-a-string/",
+          "questionTitle": "LC #387: First Unique Character in a String"
+        },
+        {
+          "id": "d3-dedup-set",
+          "title": "Deduplicate with Set",
+          "description": "Remove duplicates from a list and compare order-preserving vs set() behavior.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=19020s",
+          "leetcodeUrl": "https://leetcode.com/problems/contains-duplicate/",
+          "questionTitle": "LC #217: Contains Duplicate"
+        },
+        {
+          "id": "d3-dict-items",
+          "title": "Iterate with .items()",
+          "description": "Traverse key-value pairs via .items() to find the max-frequency key.",
+          "youtubeUrl": "https://www.youtube.com/watch?v=_aWbUudZ5Yo&t=19020s",
+          "leetcodeUrl": "https://leetcode.com/problems/majority-element/",
+          "questionTitle": "LC #169: Majority Element"
+        }
+      ]
     }
   ],
   "oopPitStop": {
