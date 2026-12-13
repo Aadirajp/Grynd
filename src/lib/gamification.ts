@@ -86,3 +86,38 @@ export function computeExpeditionSummary(
     }
 
     if (bonusSet.has(v.id)) {
+      bonusCount++;
+      totalXp += 75; // +75 BONUS XP for pulling & completing a bonus task
+    }
+  }
+
+  // Also award +75 BONUS XP for any Warm-Up/OOP bonus drills completed ahead of schedule
+  for (const bid of bonusSet) {
+    if (!bid.startsWith('v-') && completedSet.has(bid)) {
+      bonusCount++;
+      totalXp += 75;
+    }
+  }
+
+  const checkpoints: RidgeCheckpoint[] = RIDGE_CHECKPOINTS.map((cp) => ({
+    key: cp.key,
+    thresholdPct: cp.thresholdPct,
+    cleared: elevationPercent >= cp.thresholdPct,
+  }));
+
+  const clearedList = checkpoints.filter((c) => c.cleared);
+  const latestClearedCheckpoint =
+    clearedList.length > 0 ? clearedList[clearedList.length - 1] : null;
+
+  return {
+    totalXp,
+    soloMasteryCount,
+    soloMasteryXp,
+    reviseCount,
+    comebackCount: comebackIds.length,
+    bonusCount,
+    rankTitle: getExpeditionRank(elevationPercent),
+    checkpoints,
+    latestClearedCheckpoint,
+  };
+}
