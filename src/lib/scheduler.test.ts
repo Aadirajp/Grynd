@@ -135,3 +135,33 @@ describe('GRYND Scheduler Engine', () => {
     expect(withOneDrill.todayHeaderLabel).toBe('THU, DEC 17, 2026 // DAY 1 OF ASCENT');
     expect(withOneDrill.completedTotalUnits).toBe(1);
     expect(withOneDrill.elevationPercent).toBeGreaterThan(0);
+  });
+
+  it('guarantees 100% of videos, drills, and OOP items have valid http/https YouTube and LeetCode URLs', () => {
+    const assertHttpUrl = (u: string | undefined | null) => {
+      expect(typeof u).toBe('string');
+      expect(u).toMatch(/^https?:\/\//);
+      expect(u).not.toBe('#');
+    };
+
+    for (const v of curriculum.videos) {
+      assertHttpUrl(v.youtubeUrl);
+      assertHttpUrl(v.leetcodeUrl);
+      expect(v.questionTitle.trim().length).toBeGreaterThan(0);
+      if (v.practiceLink) {
+        assertHttpUrl(v.practiceLink.url);
+      }
+    }
+
+    for (const w of curriculum.warmupDays) {
+      assertHttpUrl(w.video.youtubeUrl);
+      for (const d of w.drills) {
+        assertHttpUrl(d.youtubeUrl);
+        assertHttpUrl(d.leetcodeUrl);
+        expect(d.questionTitle.trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    assertHttpUrl(curriculum.oopPitStop.video.youtubeUrl);
+    for (const c of curriculum.oopPitStop.checklist) {
+      assertHttpUrl(c.youtubeUrl);
