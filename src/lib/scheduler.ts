@@ -488,3 +488,148 @@ export function buildSchedule(
     days: scheduledDays,
     todayStr,
     todayHeaderLabel: `${istDateFmt} // ${dayLabel}`,
+    todayDay,
+    todaySkipped,
+    autoSkippedDates,
+    estimatedFinishDate,
+    completedVideoCount,
+    totalVideoCount,
+    completedTotalUnits,
+    totalAscentUnits,
+    elevationPercent,
+    watchTimeDoneSeconds,
+    watchTimeLeftSeconds,
+    streakDays,
+    activeTopic,
+    activePhase,
+  };
+}
+
+export type BonusCandidate =
+  | {
+      id: string;
+      kind: 'video';
+      sourceDayIndex: number;
+      sourceDayTitle: string;
+      video: CurriculumVideo;
+    }
+  | {
+      id: string;
+      kind: 'drill';
+      sourceDayIndex: number;
+      sourceDayTitle: string;
+      drill: DrillItem;
+      topic: string;
+    }
+  | {
+      id: string;
+      kind: 'supp_video';
+      sourceDayIndex: number;
+      sourceDayTitle: string;
+      suppVideo: SupplementaryVideo;
+      topic: string;
+      leetcodeUrl: string;
+      questionTitle: string;
+    };
+
+/**
+ * Finds the next uncompleted video or drill from upcoming scheduled days
+ * (excluding tasks already in Today's base quota or already pulled as Bonus Push).
+ */
+export function getNextBonusCandidate(
+  curriculum: CurriculumData,
+  schedule: ScheduleSummary,
+  progress: UserProgressState,
+  alreadyPulledIds: string[]
+): BonusCandidate | null {
+  const completedSet = new Set(progress.completed_ids);
+  const pulledSet = new Set(alreadyPulledIds);
+  const todayIds = new Set(schedule.todayDay?.trackableIds ?? []);
+  const minPlanIdx = schedule.todayDay?.planIndex ?? 0;
+
+  for (const day of schedule.days) {
+    if (day.planIndex <= minPlanIdx) continue;
+
+    if (day.dayType === 'learn') {
+      for (const v of day.videos) {
+        if (!completedSet.has(v.id) && !pulledSet.has(v.id) && !todayIds.has(v.id)) {
+          return {
+            id: v.id,
+            kind: 'video',
+            sourceDayIndex: day.planIndex,
+            sourceDayTitle: day.title,
+            video: v,
+          };
+        }
+      }
+    } else if (day.dayType === 'warmup' && day.customDay) {
+      const sv = day.customDay.video;
+      if (sv && !completedSet.has(sv.id) && !pulledSet.has(sv.id) && !todayIds.has(sv.id)) {
+        const firstDrill = day.customDay.drills[0];
+        return {
+          id: sv.id,
+          kind: 'supp_video',
+          sourceDayIndex: day.planIndex,
+          sourceDayTitle: day.title,
+          suppVideo: sv,
+          topic: day.topic,
+          leetcodeUrl: firstDrill?.leetcodeUrl ?? 'https://leetcode.com/problemset/',
+          questionTitle: firstDrill?.questionTitle ?? 'LeetCode Practice',
+        };
+      }
+      for (const d of day.customDay.drills) {
+        if (!completedSet.has(d.id) && !pulledSet.has(d.id) && !todayIds.has(d.id)) {
+          return {
+            id: d.id,
+            kind: 'drill',
+            sourceDayIndex: day.planIndex,
+            sourceDayTitle: day.title,
+            drill: d,
+            topic: day.topic,
+          };
+        }
+      }
+    } else if (day.dayType === 'oop' && day.oopPitStop) {
+      const sv = day.oopPitStop.video;
+      if (!completedSet.has(sv.id) && !pulledSet.has(sv.id) && !todayIds.has(sv.id)) {
+        const firstCheck = day.oopPitStop.checklist[0];
+        return {
+          id: sv.id,
+          kind: 'supp_video',
+          sourceDayIndex: day.planIndex,
+          sourceDayTitle: day.title,
+          suppVideo: sv,
+          topic: day.topic,
+          leetcodeUrl: firstCheck?.leetcodeUrl ?? 'https://leetcode.com/problems/design-linked-list/',
+          questionTitle: firstCheck?.questionTitle ?? 'LC #707: Design Linked List',
+        };
+      }
+      for (const c of day.oopPitStop.checklist) {
+        if (!completedSet.has(c.id) && !pulledSet.has(c.id) && !todayIds.has(c.id)) {
+          return {
+            id: c.id,
+            kind: 'drill',
+            sourceDayIndex: day.planIndex,
+            sourceDayTitle: day.title,
+            drill: c,
+            topic: day.topic,
+          };
+        }
+      }
+    }
+  }
+
+  // Fallback: any uncompleted curriculum video not yet pulled
+  for (const v of curriculum.videos) {
+    if (!completedSet.has(v.id) && !pulledSet.has(v.id) && !todayIds.has(v.id)) {
+      return {
+        id: v.id,
+        kind: 'video',
+        sourceDayIndex: 0,
+        sourceDayTitle: 'Next Curriculum Video',
+        video: v,
+      };
+    }
+  }
+  return null;
+}
