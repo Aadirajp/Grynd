@@ -73,3 +73,17 @@ describe('GRYND Scheduler Engine', () => {
     expect(skipped.estimatedFinishDate).toBe(addDays(base.estimatedFinishDate, 1));
   });
 
+  it('auto-adjusts past incomplete days forward onto today without piling missed tasks', () => {
+    const schedule = buildSchedule(
+      curriculum,
+      makeProgress({ start_date: '2026-12-15' }),
+      '2026-12-17'
+    );
+
+    // Since Day 1 was incomplete on Dec 15 & Dec 16, it shifts cleanly onto today (Dec 17)
+    expect(schedule.autoSkippedDates).toEqual(['2026-12-15', '2026-12-16']);
+    expect(schedule.days[0].date).toBe('2026-12-17');
+    expect(schedule.days[0].planIndex).toBe(1);
+    expect(schedule.days[1].date).toBe('2026-12-18');
+  });
+
