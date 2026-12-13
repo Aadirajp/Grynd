@@ -87,3 +87,32 @@ describe('GRYND Scheduler Engine', () => {
     expect(schedule.days[1].date).toBe('2026-12-18');
   });
 
+  it('populates Revision Day 1 with Needs Revision problems and Day 7 with spaced repetition', () => {
+    const flagged = ['v-007', 'v-017'];
+    const completed = ['v-007', 'v-008', 'v-017', 'v-018'];
+    const schedule = buildSchedule(
+      curriculum,
+      makeProgress({ revision_ids: flagged, completed_ids: completed }),
+      '2026-12-17'
+    );
+
+    const rev1 = schedule.days.find((d) => d.dayType === 'revision_needs');
+    const rev2 = schedule.days.find(
+      (d) => d.dayType === 'revision_spaced' && d.weekNumber >= 4
+    );
+    expect(rev1).toBeDefined();
+    expect(rev1!.revisionPoolVideos!.map((v) => v.id)).toEqual(['v-007', 'v-017']);
+    expect(rev2).toBeDefined();
+    expect(rev2!.revisionPoolVideos!.length).toBeGreaterThan(0);
+  });
+
+  it('compresses EST. FINISH when earlier videos are already marked watched', () => {
+    const base = buildSchedule(curriculum, makeProgress(), '2026-12-17');
+    const priorWatched = curriculum.videos.slice(0, 15).map((v) => v.id);
+    const caughtUp = buildSchedule(
+      curriculum,
+      makeProgress({ completed_ids: priorWatched }),
+      '2026-12-17'
+    );
+
+    expect(caughtUp.completedVideoCount).toBe(15);
