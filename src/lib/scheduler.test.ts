@@ -165,3 +165,52 @@ describe('GRYND Scheduler Engine', () => {
     assertHttpUrl(curriculum.oopPitStop.video.youtubeUrl);
     for (const c of curriculum.oopPitStop.checklist) {
       assertHttpUrl(c.youtubeUrl);
+      assertHttpUrl(c.leetcodeUrl);
+      expect(c.questionTitle.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('computes XP, Solo Mastery (+50) vs Revise (+15), Bonus (+75), and Ridge Checkpoints', () => {
+    // v-007 is a LeetCode problem (Palindrome Number); v-001 is a Concept video
+    const expSolo = computeExpeditionSummary(
+      curriculum,
+      makeProgress({ completed_ids: ['v-001', 'v-007'], revision_ids: [] }),
+      15,
+      ['v-007'],
+      ['v-007']
+    );
+    // v-001 (25) + v-007 (25 base + 50 solo + 75 bonus) = 175 XP
+    expect(expSolo.totalXp).toBe(175);
+    expect(expSolo.soloMasteryCount).toBe(1);
+    expect(expSolo.comebackCount).toBe(1);
+    expect(expSolo.latestClearedCheckpoint?.key).toBe('ARRAYS');
+
+    const expRevise = computeExpeditionSummary(
+      curriculum,
+      makeProgress({ completed_ids: ['v-007'], revision_ids: ['v-007'] }),
+      0.5,
+      [],
+      []
+    );
+    // v-007 (25 base + 15 revise) = 40 XP
+    expect(expRevise.totalXp).toBe(40);
+    expect(expRevise.reviseCount).toBe(1);
+  });
+
+  it('pulls next uncompleted bonus task sequentially from tomorrow when Today is locked', () => {
+    const day1Ids = [
+      curriculum.warmupDays[0].video.id,
+      ...curriculum.warmupDays[0].drills.map((d) => d.id),
+    ];
+    const progress = makeProgress({ completed_ids: day1Ids });
+    const schedule = buildSchedule(curriculum, progress, '2026-12-17');
+
+    const firstBonus = getNextBonusCandidate(curriculum, schedule, progress, []);
+    expect(firstBonus).not.toBeNull();
+    expect(firstBonus!.id).toBe(curriculum.warmupDays[1].video.id);
+
+    const secondBonus = getNextBonusCandidate(curriculum, schedule, progress, [firstBonus!.id]);
+    expect(secondBonus).not.toBeNull();
+    expect(secondBonus!.id).toBe(curriculum.warmupDays[1].drills[0].id);
+  });
+});
