@@ -116,3 +116,22 @@ describe('GRYND Scheduler Engine', () => {
     );
 
     expect(caughtUp.completedVideoCount).toBe(15);
+    expect(caughtUp.estimatedFinishDate < base.estimatedFinishDate).toBe(true);
+  });
+
+  it('resolves IST dates cleanly and advances elevation on Day 1 drill completion', () => {
+    expect(DEFAULT_START_DATE).toBe('2026-12-17');
+    // 2026-12-16 19:00 UTC is 2026-12-17 00:30 IST
+    const utcEvening = new Date('2026-12-16T19:00:00Z');
+    const istDate = getISTDateString(utcEvening);
+    expect(istDate).toBe('2026-12-17');
+    expect(formatISTHeaderDate(istDate)).toBe('THU, DEC 17, 2026');
+
+    const withOneDrill = buildSchedule(
+      curriculum,
+      makeProgress({ completed_ids: ['d1-prime'] }),
+      '2026-12-17'
+    );
+    expect(withOneDrill.todayHeaderLabel).toBe('THU, DEC 17, 2026 // DAY 1 OF ASCENT');
+    expect(withOneDrill.completedTotalUnits).toBe(1);
+    expect(withOneDrill.elevationPercent).toBeGreaterThan(0);
