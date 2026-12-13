@@ -423,3 +423,68 @@ export function buildSchedule(
   const completedVideoCount = completedVideos.length;
   const totalVideoCount = curriculum.totalVideos;
 
+  // Total ascent units (230 videos + Warm-Up drills/video + OOP Pit Stop)
+  // ensures every Day 1 drill toggle immediately advances Overall Elevation % & the climber!
+  const allUnits = getAllTrackableUnits(curriculum);
+  const totalAscentUnits = allUnits.length;
+  const completedTotalUnits = allUnits.filter((id) => completedSet.has(id)).length;
+  const elevationPercent =
+    totalAscentUnits > 0 ? (completedTotalUnits / totalAscentUnits) * 100 : 0;
+
+  // Watch time across curriculum videos + supplementary Sheryians videos
+  const supplementaryVideos = [
+    ...curriculum.warmupDays.flatMap((w) => (w.video ? [w.video] : [])),
+    curriculum.oopPitStop.video,
+  ];
+  const suppDoneSec = supplementaryVideos
+    .filter((sv) => completedSet.has(sv.id))
+    .reduce((sum, sv) => sum + sv.durationSeconds, 0);
+  const suppTotalSec = supplementaryVideos.reduce(
+    (sum, sv) => sum + sv.durationSeconds,
+    0
+  );
+
+  const watchTimeDoneSeconds =
+    completedVideos.reduce((sum, v) => sum + v.durationSeconds, 0) + suppDoneSec;
+  const watchTimeLeftSeconds = Math.max(
+    0,
+    curriculum.totalDurationSeconds + suppTotalSec - watchTimeDoneSeconds
+  );
+
+  // Streak calculation
+  let streakDays = 0;
+  const completedOrTodayDays = scheduledDays.filter(
+    (d) => d.date <= todayStr && d.trackableIds.length > 0
+  );
+  for (let i = completedOrTodayDays.length - 1; i >= 0; i--) {
+    const day = completedOrTodayDays[i];
+    if (day.isComplete) {
+      streakDays++;
+    } else if (day.date === todayStr) {
+      continue;
+    } else {
+      break;
+    }
+  }
+
+  const estimatedFinishDate =
+    scheduledDays.length > 0
+      ? scheduledDays[scheduledDays.length - 1].date
+      : todayStr;
+
+  const activeTopic = todayDay?.topic ?? 'Ascent Complete';
+  const activePhase = todayDay?.phase ?? 'advanced';
+
+  const istDateFmt = formatISTHeaderDate(todayStr);
+  const dayLabel = todaySkipped
+    ? todayDay
+      ? `SKIPPED (+1D) · NEXT: DAY ${todayDay.planIndex}`
+      : 'SKIPPED (+1D)'
+    : todayDay
+    ? `DAY ${todayDay.planIndex} OF ASCENT`
+    : 'SUMMIT COMPLETE';
+
+  return {
+    days: scheduledDays,
+    todayStr,
+    todayHeaderLabel: `${istDateFmt} // ${dayLabel}`,
