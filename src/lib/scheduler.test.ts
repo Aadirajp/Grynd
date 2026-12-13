@@ -51,3 +51,25 @@ describe('GRYND Scheduler Engine', () => {
     expect(afterOop[0]).toBe(55);
   });
 
+  it('recalculates total schedule length when daily_load changes (2 vs 3 vs 4)', () => {
+    const s2 = buildSchedule(curriculum, makeProgress({ daily_load: 2 }), '2026-12-17');
+    const s3 = buildSchedule(curriculum, makeProgress({ daily_load: 3 }), '2026-12-17');
+    const s4 = buildSchedule(curriculum, makeProgress({ daily_load: 4 }), '2026-12-17');
+
+    expect(s2.estimatedFinishDate > s3.estimatedFinishDate).toBe(true);
+    expect(s3.estimatedFinishDate > s4.estimatedFinishDate).toBe(true);
+  });
+
+  it('shifts all remaining days forward by +1 when today is skipped without piling tasks', () => {
+    const base = buildSchedule(curriculum, makeProgress(), '2026-12-17');
+    const skipped = buildSchedule(
+      curriculum,
+      makeProgress({ skipped_dates: ['2026-12-17'] }),
+      '2026-12-17'
+    );
+
+    expect(skipped.todaySkipped).toBe(true);
+    expect(skipped.days[0].date).toBe('2026-12-18');
+    expect(skipped.estimatedFinishDate).toBe(addDays(base.estimatedFinishDate, 1));
+  });
+
