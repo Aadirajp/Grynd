@@ -42,3 +42,47 @@ export function getExpeditionRank(elevationPercent: number): string {
 
 export function computeExpeditionSummary(
   curriculum: CurriculumData,
+  progress: UserProgressState,
+  elevationPercent: number,
+  comebackIds: string[],
+  bonusVideoIds: string[]
+): ExpeditionSummary {
+  const completedSet = new Set(progress.completed_ids);
+  const revisionSet = new Set(progress.revision_ids);
+  const bonusSet = new Set(bonusVideoIds);
+
+  let totalXp = 0;
+  let soloMasteryCount = 0;
+  let soloMasteryXp = 0;
+  let reviseCount = 0;
+  let bonusCount = 0;
+
+  // Warm-Up & OOP drills/videos: +25 XP each when completed
+  for (const w of curriculum.warmupDays) {
+    if (completedSet.has(w.video.id)) totalXp += 25;
+    for (const d of w.drills) {
+      if (completedSet.has(d.id)) totalXp += 25;
+    }
+  }
+  if (completedSet.has(curriculum.oopPitStop.video.id)) totalXp += 25;
+  for (const c of curriculum.oopPitStop.checklist) {
+    if (completedSet.has(c.id)) totalXp += 25;
+  }
+
+  // Curriculum videos
+  for (const v of curriculum.videos) {
+    if (!completedSet.has(v.id)) continue;
+    totalXp += 25;
+
+    if (v.kind === 'problem') {
+      if (revisionSet.has(v.id)) {
+        reviseCount++;
+        totalXp += 15; // +15 XP initial revise credit (+35 XP delta when cleared later)
+      } else {
+        soloMasteryCount++;
+        soloMasteryXp += 50;
+        totalXp += 50; // +50 XP Solo Mastery bonus
+      }
+    }
+
+    if (bonusSet.has(v.id)) {
