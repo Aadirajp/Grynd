@@ -223,3 +223,93 @@ export function useGryndStore(): GryndStore {
       });
     },
     [sfxEnabled, userId]
+  );
+
+  const toggleSfx = useCallback(() => {
+    setSfxEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SFX_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore
+      }
+      if (next) playTickStamp(true);
+      return next;
+    });
+  }, []);
+
+  // Live IST date listener
+  useEffect(() => {
+    const refreshISTDate = () => {
+      const next = getISTDateString();
+      setTodayStr((prev) => (prev === next ? prev : next));
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshISTDate();
+      }
+    };
+
+    window.addEventListener('focus', refreshISTDate);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    let midnightTimer: number;
+    const scheduleMidnightRollover = () => {
+      const delay = getMsUntilNextISTMidnight();
+      midnightTimer = window.setTimeout(() => {
+        refreshISTDate();
+        scheduleMidnightRollover();
+      }, delay);
+    };
+    scheduleMidnightRollover();
+
+    return () => {
+      window.removeEventListener('focus', refreshISTDate);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.clearTimeout(midnightTimer);
+    };
+  }, []);
+
+  // Listen to Supabase auth state if configured
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthLoading(false);
+      setHydrated(true);
+      return;
+    }
+
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      setSession(data.session ?? null);
+      setAuthLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const pushToCloud = useCallback(
+    async (state: UserProgressState, targetUserId: string): Promise<boolean> => {
+      if (!supabase || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+        setPendingFlag(true, targetUserId);
+        setSyncStatus('OFFLINE');
+        return false;
+      }
+
+      try {
+        lastLocalWriteAtRef.current = Date.now();
+        const { error } = await supabase.from('user_progress').upsert({
+          user_id: targetUserId,
+          completed_ids: state.completed_ids,
