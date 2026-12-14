@@ -423,3 +423,58 @@ export function useGryndStore(): GryndStore {
             Date.now() - lastLocalWriteAtRef.current < 1200 ||
             syncTimerRef.current !== null ||
             hasPendingFlag(userId)
+          ) {
+            return;
+          }
+          const incoming = payload.new as Partial<UserProgressState> | undefined;
+          if (!incoming || !Array.isArray(incoming.completed_ids)) return;
+          const next = sanitizeProgress(incoming);
+          setProgress(next);
+          saveLocalProgress(next, userId);
+          setSyncStatus('SYNCED');
+        }
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      void supabase?.removeChannel(channel);
+    };
+  }, [userId, pushToCloud]);
+
+  const persistProgress = useCallback(
+    (updater: (prev: UserProgressState) => UserProgressState) => {
+      setProgress((prev) => {
+        const next = sanitizeProgress(updater(prev));
+        saveLocalProgress(next, userId);
+
+        if (isSupabaseConfigured && supabase && userId) {
+          setPendingFlag(true, userId);
+          setSyncStatus(
+            typeof navigator !== 'undefined' && !navigator.onLine
+              ? 'OFFLINE'
+              : 'SAVING...'
+          );
+          if (syncTimerRef.current) {
+            window.clearTimeout(syncTimerRef.current);
+          }
+          syncTimerRef.current = window.setTimeout(() => {
+            syncTimerRef.current = null;
+            void pushToCloud(next, userId);
+          }, 250);
+        } else {
+          setSyncStatus('LOCAL');
+        }
+        return next;
+      });
+    },
+    [userId, pushToCloud]
+  );
+
+  // Flush queued local edits immediately when connectivity returns
+  useEffect(() => {
+    const handleOffline = () => setSyncStatus((s) => (s === 'LOCAL' ? 'LOCAL' : 'OFFLINE'));
+    const handleOnline = () => {
+      if (isSupabaseConfigured && supabase && userId) {
+        const snapshot = loadLocalProgress(userId);
+        void pushToCloud(snapshot, userId);
