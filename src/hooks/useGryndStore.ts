@@ -133,3 +133,93 @@ function loadLocalMeta(userId?: string | null): LocalGamificationMeta {
       bonusVideoIds: [],
       pushedTodayDate: today,
       pushedTodayIds: [],
+      log: [],
+    };
+  }
+}
+
+function saveLocalMeta(meta: LocalGamificationMeta, userId?: string | null): void {
+  try {
+    localStorage.setItem(getMetaKey(userId), JSON.stringify(meta));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function loadSfxEnabled(): boolean {
+  try {
+    const raw = localStorage.getItem(SFX_STORAGE_KEY);
+    return raw === null ? true : raw === 'true';
+  } catch {
+    return true;
+  }
+}
+
+export interface GryndStore {
+  progress: UserProgressState;
+  todayStr: string;
+  hydrated: boolean;
+  syncStatus: SyncStatus;
+  session: Session | null;
+  authLoading: boolean;
+  isSupabaseEnabled: boolean;
+  sfxEnabled: boolean;
+  comebackIds: string[];
+  bonusVideoIds: string[];
+  pushedTodayIds: string[];
+  expeditionLog: string[];
+  lastStamp: StampToast | null;
+  toggleSfx: () => void;
+  emitStamp: (label: string, detail: string, tone?: 'ink' | 'ochre' | 'espresso', playCheckpoint?: boolean) => void;
+  pullNextBonusTask: (id: string, title: string) => void;
+  toggleComplete: (id: string, isBonus?: boolean) => void;
+  markManyComplete: (ids: string[]) => void;
+  toggleRevision: (id: string) => void;
+  setDailyLoad: (load: DailyLoad) => void;
+  toggleSkipToday: () => void;
+  recordSkippedDates: (dates: string[]) => void;
+  importProgress: (raw: unknown) => boolean;
+  signOut: () => Promise<void>;
+}
+
+export function useGryndStore(): GryndStore {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
+  const [hydrated, setHydrated] = useState<boolean>(!isSupabaseConfigured);
+  const [progress, setProgress] = useState<UserProgressState>(() => loadLocalProgress(null));
+  const [meta, setMeta] = useState<LocalGamificationMeta>(() => loadLocalMeta(null));
+  const [sfxEnabled, setSfxEnabled] = useState<boolean>(() => loadSfxEnabled());
+  const [lastStamp, setLastStamp] = useState<StampToast | null>(null);
+  const [todayStr, setTodayStr] = useState<string>(() => getISTDateString());
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(
+    isSupabaseConfigured ? 'SYNCED' : 'LOCAL'
+  );
+
+  const userId = session?.user?.id ?? null;
+  const syncTimerRef = useRef<number | null>(null);
+  const lastLocalWriteAtRef = useRef<number>(0);
+  const stampSeqRef = useRef<number>(0);
+
+  const emitStamp = useCallback(
+    (
+      label: string,
+      detail: string,
+      tone: 'ink' | 'ochre' | 'espresso' = 'ink',
+      playCheckpoint = false
+    ) => {
+      stampSeqRef.current += 1;
+      setLastStamp({ seq: stampSeqRef.current, label, detail, tone });
+      if (playCheckpoint) {
+        playCheckpointSeal(sfxEnabled);
+      }
+      setMeta((prev) => {
+        const entry = `${label} — ${detail}`;
+        const next: LocalGamificationMeta = {
+          ...prev,
+          log: [entry, ...prev.log.filter((x) => x !== entry)].slice(0, 8),
+        };
+        saveLocalMeta(next, userId);
+        return next;
+      });
+    },
+    [sfxEnabled, userId]
