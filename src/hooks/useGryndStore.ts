@@ -313,3 +313,113 @@ export function useGryndStore(): GryndStore {
         const { error } = await supabase.from('user_progress').upsert({
           user_id: targetUserId,
           completed_ids: state.completed_ids,
+          revision_ids: state.revision_ids,
+          skipped_dates: state.skipped_dates,
+          daily_load: state.daily_load,
+          start_date: state.start_date,
+        });
+        if (error) {
+          setPendingFlag(true, targetUserId);
+          setSyncStatus('OFFLINE');
+          return false;
+        }
+        setPendingFlag(false, targetUserId);
+        setSyncStatus('SYNCED');
+        return true;
+      } catch {
+        setPendingFlag(true, targetUserId);
+        setSyncStatus('OFFLINE');
+        return false;
+      }
+    },
+    []
+  );
+
+  // Hydrate progress from Supabase + flush offline queue + subscribe to Supabase Realtime
+  useEffect(() => {
+    setMeta(loadLocalMeta(userId));
+    if (!isSupabaseConfigured || !supabase || !userId) {
+      setProgress(loadLocalProgress(null));
+      setSyncStatus(isSupabaseConfigured ? 'OFFLINE' : 'LOCAL');
+      setHydrated(!isSupabaseConfigured);
+      return;
+    }
+
+    let cancelled = false;
+    setHydrated(false);
+    const localSnapshot = loadLocalProgress(userId);
+    const hadQueuedOfflineEdits = hasPendingFlag(userId);
+    setProgress(localSnapshot);
+    setSyncStatus('SAVING...');
+
+    (async () => {
+      try {
+        if (hadQueuedOfflineEdits) {
+          const flushed = await pushToCloud(localSnapshot, userId);
+          if (!cancelled) {
+            setSyncStatus(flushed ? 'SYNCED' : 'OFFLINE');
+            setHydrated(true);
+          }
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from('user_progress')
+          .select('completed_ids, revision_ids, skipped_dates, daily_load, start_date')
+          .eq('user_id', userId)
+          .maybeSingle();
+
+        if (cancelled) return;
+        if (error) {
+          setSyncStatus('OFFLINE');
+          setHydrated(true);
+          return;
+        }
+
+        if (data) {
+          const cloud = sanitizeProgress(data as Partial<UserProgressState>);
+          setProgress(cloud);
+          saveLocalProgress(cloud, userId);
+          setSyncStatus('SYNCED');
+          setHydrated(true);
+        } else {
+          const baseLocal = loadLocalProgress(null);
+          const initial =
+            localSnapshot.completed_ids.length > 0
+              ? localSnapshot
+              : baseLocal.completed_ids.length > 0
+              ? baseLocal
+              : getDefaultProgress();
+          await pushToCloud(initial, userId);
+          if (!cancelled) {
+            setProgress(initial);
+            saveLocalProgress(initial, userId);
+            setHydrated(true);
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          setSyncStatus('OFFLINE');
+          setHydrated(true);
+        }
+      }
+    })();
+
+    // Supabase Realtime subscription for instant Phone <-> Laptop cross-device sync
+    const channel = supabase
+      .channel(`user_progress:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'user_progress',
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload) => {
+          if (cancelled) return;
+          // Ignore immediate echoes from this tab's own write or pending offline queue
+          if (
+            Date.now() - lastLocalWriteAtRef.current < 1200 ||
+            syncTimerRef.current !== null ||
+            hasPendingFlag(userId)
