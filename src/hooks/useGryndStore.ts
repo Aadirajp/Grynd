@@ -478,3 +478,83 @@ export function useGryndStore(): GryndStore {
       if (isSupabaseConfigured && supabase && userId) {
         const snapshot = loadLocalProgress(userId);
         void pushToCloud(snapshot, userId);
+      }
+    };
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [userId, pushToCloud]);
+
+  const pullNextBonusTask = useCallback(
+    (id: string, title: string) => {
+      playTickStamp(sfxEnabled);
+      setMeta((prev) => {
+        const sameDay = prev.pushedTodayDate === todayStr;
+        const baseIds = sameDay ? prev.pushedTodayIds : [];
+        const next: LocalGamificationMeta = {
+          ...prev,
+          pushedTodayDate: todayStr,
+          pushedTodayIds: Array.from(new Set([...baseIds, id])),
+        };
+        saveLocalMeta(next, userId);
+        return next;
+      });
+      emitStamp('BONUS PUSH PULLED', `${title} (+75 BONUS XP READY)`, 'ochre');
+    },
+    [sfxEnabled, todayStr, userId, emitStamp]
+  );
+
+  const toggleComplete = useCallback(
+    (id: string, isBonus = false) => {
+      const wasCompleted = progress.completed_ids.includes(id);
+      const isPushedBonus =
+        isBonus ||
+        (meta.pushedTodayDate === todayStr && meta.pushedTodayIds.includes(id));
+
+      if (!wasCompleted) {
+        playTickStamp(sfxEnabled);
+        if (isPushedBonus) {
+          setMeta((prev) => {
+            const next: LocalGamificationMeta = {
+              ...prev,
+              bonusVideoIds: Array.from(new Set([...prev.bonusVideoIds, id])),
+            };
+            saveLocalMeta(next, userId);
+            return next;
+          });
+          emitStamp('BONUS ASCENT', '+75 BONUS XP // EST. FINISH PULLED CLOSER', 'ochre', true);
+        } else {
+          emitStamp('UNIT STAMPED', '+25 XP // ELEVATION UP', 'ink');
+        }
+      }
+
+      persistProgress((prev) => {
+        const exists = prev.completed_ids.includes(id);
+        return {
+          ...prev,
+          completed_ids: exists
+            ? prev.completed_ids.filter((x) => x !== id)
+            : [...prev.completed_ids, id],
+        };
+      });
+    },
+    [
+      progress.completed_ids,
+      meta.pushedTodayDate,
+      meta.pushedTodayIds,
+      todayStr,
+      sfxEnabled,
+      emitStamp,
+      persistProgress,
+      userId,
+    ]
+  );
+
+  const markManyComplete = useCallback(
+    (ids: string[]) => {
+      if (ids.length === 0) return;
+      playCheckpointSeal(sfxEnabled);
+      emitStamp('CATCH-UP LOCKED', `${ids.length} UNITS RECORDED`, 'espresso');
