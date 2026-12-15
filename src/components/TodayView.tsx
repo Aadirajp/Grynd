@@ -273,3 +273,133 @@ export function TodayView({
                 />
                 <div className="flex flex-col gap-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[9px] font-bold uppercase">
+                    <span className="px-1.5 py-0.5 bg-[#C85A32] text-[#F2ECE0] rounded-[2px]">
+                      BONUS PUSH
+                    </span>
+                    <span className="px-1.5 py-0.5 border border-[#C9821E] text-[#C9821E] bg-[#F2ECE0] rounded-[2px]">
+                      +75 BONUS XP
+                    </span>
+                    <span className="text-[#66594E]">{item.sourceDayTitle}</span>
+                  </div>
+                  <span
+                    className={`font-heading text-[13px] font-semibold ${
+                      done ? 'line-through text-[#66594E]' : 'text-[#1E1916]'
+                    }`}
+                  >
+                    {item.drill.title}
+                  </span>
+                  <p className="font-mono-tech text-[11px] text-[#66594E]">
+                    {item.drill.description}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono-tech text-[10px]">
+                    <a
+                      href={item.drill.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 border border-[#C2B59F] bg-[#EAE2D3] text-[#1E1916] hover:border-[#C85A32] hover:text-[#C85A32] rounded-[2px]"
+                    >
+                      Watch Lecture ↗
+                    </a>
+                    <a
+                      href={item.drill.leetcodeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 border border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E] hover:bg-[#2B6E6E] hover:text-[#F2ECE0] rounded-[2px] font-semibold"
+                    >
+                      {item.drill.questionTitle} ↗
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Auto-Skip Notice */}
+      {schedule.autoSkippedDates.length > 0 && (
+        <div className="px-4 py-2 bg-[#EAE2D3]/70 border-b border-[#C2B59F] font-mono-tech text-[11px] text-[#1E1916] flex items-center justify-between gap-2">
+          <span>
+            AUTO-ADJUSTED: {schedule.autoSkippedDates.length} incomplete past day
+            {schedule.autoSkippedDates.length > 1 ? 's' : ''} shifted forward without piling tasks.
+          </span>
+          <span className="text-[#C85A32] font-semibold">NO OVERFLOW</span>
+        </div>
+      )}
+
+      {/* Skipped Today State */}
+      {schedule.todaySkipped ? (
+        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#F2ECE0]">
+          <div className="flex flex-col gap-1">
+            <p className="font-mono-tech text-[12px] text-[#1E1916] font-semibold">
+              Rest buffer engaged for today. All uncompleted sessions shifted +1 calendar day.
+            </p>
+            {day && (
+              <p className="font-mono-tech text-[11px] text-[#66594E]">
+                Next session ({day.title}) is scheduled for {formatShortDate(day.date)}.
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onToggleSkipToday}
+            className="draft-btn px-3 py-1.5 text-[11px] font-mono-tech uppercase tracking-[0.06em] bg-[#1E1916] text-[#F2ECE0] shrink-0"
+          >
+            Resume Today
+          </button>
+        </div>
+      ) : !day ? (
+        <div className="p-6 font-mono-tech text-[12px] text-[#1E1916]">
+          Summit reached. All scheduled sessions are complete.
+        </div>
+      ) : day.dayType === 'warmup' && day.customDay ? (
+        <div>
+          <div className="px-4 py-2.5 border-b border-[#C2B59F] bg-[#F2ECE0] font-mono-tech text-[11px] text-[#66594E]">
+            {day.customDay.subtitle}
+          </div>
+
+          {day.customDay.video && (
+            <div className="px-4 py-3 border-b border-[#C2B59F] bg-[#EAE2D3]/45 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={completedSet.has(day.customDay.video.id)}
+                  onChange={() => onToggleComplete(day.customDay!.video!.id)}
+                  aria-label={`Mark ${day.customDay.video.title} complete`}
+                  className="draft-checkbox"
+                />
+                <div className="flex flex-col">
+                  <a
+                    href={day.customDay.video.youtubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-heading text-[14px] font-semibold text-[#1E1916] underline decoration-[#C85A32] underline-offset-2"
+                  >
+                    {day.customDay.video.title} ↗
+                  </a>
+                  <span className="font-mono-tech text-[10px] text-[#66594E]">
+                    SHERYIANS AI SCHOOL // CHAPTER TIMESTAMPED
+                  </span>
+                </div>
+              </div>
+              <span className="font-mono-tech text-[11px] px-2 py-0.5 border border-[#1E1916] bg-[#F2ECE0] rounded-[2px]">
+                {day.customDay.video.durationFormatted}
+              </span>
+            </div>
+          )}
+
+          {day.customDay.drills.map((drill, i) => {
+            const done = completedSet.has(drill.id);
+            return (
+              <div
+                key={drill.id}
+                className={`flex items-start justify-between gap-3 px-4 py-3 border-b border-[#C2B59F] last:border-b-0 ${
+                  done ? 'bg-[#EAE2D3]/65' : 'bg-[#F2ECE0]'
+                }`}
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={done}
+                    onChange={() => onToggleComplete(drill.id)}
+                    aria-label={`Mark ${drill.title} complete`}
