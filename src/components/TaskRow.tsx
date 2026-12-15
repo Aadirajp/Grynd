@@ -134,3 +134,25 @@ export function TaskRow({
       </div>
 
       {/* Solved Alone / Revise Toggle */}
+      {!compact && video.kind === 'problem' && (
+        <div className="flex items-center md:justify-end">
+          <button
+            type="button"
+            onClick={onToggleRevision}
+            className={`px-2.5 py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] border rounded-[2px] transition-colors duration-[140ms] cursor-pointer whitespace-nowrap font-semibold ${
+              needsRevision
+                ? 'border-[#1E1916] bg-[#C85A32] text-[#F2ECE0]'
+                : 'border-[#C9821E] bg-[#F2ECE0] text-[#C9821E] hover:bg-[#C9821E] hover:text-[#F2ECE0]'
+            }`}
+          >
+            {revisionMode && needsRevision
+              ? 'Mark Solved Alone (+35 XP)'
+              : needsRevision
+              ? 'Revise (+15 XP)'
+              : 'Solved Alone (+50 XP)'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
