@@ -70,3 +70,89 @@ export function AuthScreen() {
             onClick={() => {
               setMode('login');
               setError(null);
+              setMessage(null);
+            }}
+            className={`py-2 uppercase tracking-[0.08em] cursor-pointer transition-colors duration-[120ms] ${
+              mode === 'login'
+                ? 'bg-[#332722] text-[#F4F1EA] font-semibold'
+                : 'bg-[#ECE7DC] text-[#332722]'
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('signup');
+              setError(null);
+              setMessage(null);
+            }}
+            className={`py-2 uppercase tracking-[0.08em] border-l border-[#332722] cursor-pointer transition-colors duration-[120ms] ${
+              mode === 'signup'
+                ? 'bg-[#332722] text-[#F4F1EA] font-semibold'
+                : 'bg-[#ECE7DC] text-[#332722]'
+            }`}
+          >
+            Create Account
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-3.5 font-mono-tech">
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] uppercase tracking-[0.1em] text-[#7A6C61]">
+              EMAIL ADDRESS
+            </span>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="climber@domain.com"
+              className="px-3 py-2 text-[12px] bg-[#F4F1EA] border border-[#332722] rounded-[2px] text-[#332722] focus:outline-none"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] uppercase tracking-[0.1em] text-[#7A6C61]">
+              PASSWORD
+            </span>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="px-3 py-2 text-[12px] bg-[#F4F1EA] border border-[#332722] rounded-[2px] text-[#332722] focus:outline-none"
+            />
+          </label>
+
+          {error && (
+            <div className="p-2.5 border border-[#8C6239] bg-[#ECE7DC] text-[11px] text-[#332722] rounded-[2px]">
+              ERROR: {error}
+            </div>
+          )}
+
+          {message && (
+            <div className="p-2.5 border border-[#332722] bg-[#ECE7DC] text-[11px] text-[#332722] rounded-[2px]">
+              {message}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-1 py-2.5 px-4 bg-[#332722] text-[#F4F1EA] text-[12px] font-semibold uppercase tracking-[0.08em] rounded-[3px] hover:bg-[#3D2F29] transition-colors duration-[120ms] cursor-pointer disabled:opacity-60"
+          >
+            {loading
+              ? 'AUTHENTICATING...'
+              : mode === 'login'
+              ? 'OPEN DRAFTING SHEET'
+              : 'REGISTER & SYNC'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
