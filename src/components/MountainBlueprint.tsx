@@ -478,3 +478,56 @@ export function MountainBlueprint({
                 fontSize="8"
                 fontWeight="700"
                 fontFamily="IBM Plex Mono, monospace"
+                fill="#F2ECE0"
+              >
+                {clampedPct.toFixed(1)}%
+              </text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      {/* Ridge Checkpoints Seal Strip & Compact Expedition Log */}
+      <div className="border-t border-[#C2B59F] bg-[#EAE2D3]/80 px-3.5 py-2 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 font-mono-tech text-[9px] uppercase tracking-[0.07em]">
+          <span className="text-[#66594E] font-semibold mr-1">RIDGES:</span>
+          {expedition.checkpoints.map((cp) => (
+            <span
+              key={cp.key}
+              className={`px-1.5 py-0.5 border rounded-[2px] transition-colors duration-[140ms] ${
+                cp.cleared
+                  ? cp.key === 'SUMMIT'
+                    ? 'border-[#1E1916] bg-[#C85A32] text-[#F2ECE0] font-bold'
+                    : 'border-[#1E1916] bg-[#2B6E6E] text-[#F2ECE0] font-bold'
+                  : 'border-[#C2B59F] bg-[#F2ECE0] text-[#66594E]'
+              }`}
+            >
+              {cp.cleared ? '✓ ' : ''}
+              {cp.key}
+            </span>
+          ))}
+        </div>
+
+        {expeditionLog.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#C2B59F]/70 font-mono-tech text-[10px] text-[#1E1916]">
+            <span className="text-[#C85A32] font-bold uppercase tracking-[0.08em]">
+              EXPEDITION LOG:
+            </span>
+            {expeditionLog.slice(0, 3).map((entry, idx) => (
+              <span
+                key={`${entry}-${idx}`}
+                className={`px-1.5 py-0.5 rounded-[2px] border ${
+                  idx === 0
+                    ? 'border-[#C9821E] bg-[#F2ECE0] font-semibold text-[#1E1916] stamp-enter'
+                    : 'border-[#C2B59F] bg-[#F2ECE0]/70 text-[#66594E]'
+                }`}
+              >
+                {entry}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
