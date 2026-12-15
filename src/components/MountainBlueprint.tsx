@@ -383,3 +383,98 @@ export function MountainBlueprint({
                 <text
                   x={lx}
                   y={ly}
+                  textAnchor="middle"
+                  fontSize="9"
+                  fontWeight={isCurrentTopic || reached ? '700' : '500'}
+                  fontFamily="IBM Plex Mono, monospace"
+                  fill={isCurrentTopic ? '#C85A32' : reached ? '#1E1916' : '#66594E'}
+                >
+                  {m.label}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Small Scaling Line-Art Mountain Climber */}
+          <g
+            transform={`translate(${pathMetrics.climberX}, ${pathMetrics.climberY}) scale(${climberScale})`}
+            style={{ transition: 'transform 260ms ease-out' }}
+            aria-label="Climber progress marker"
+          >
+            {completedUnits > 0 && (
+              <circle
+                key={`surge-${completedUnits}`}
+                cx="0"
+                cy="-14"
+                r="18"
+                fill="none"
+                stroke="#C85A32"
+                strokeWidth="1.4"
+                className="climber-surge-ring"
+                style={{ transformOrigin: '0px -14px' }}
+              />
+            )}
+
+            <circle
+              cx="0"
+              cy="-14"
+              r="14"
+              fill="#F2ECE0"
+              fillOpacity={0.88}
+              stroke="#C85A32"
+              strokeWidth={clampedPct > 50 ? '1.35' : '1'}
+              strokeDasharray={clampedPct > 75 ? 'none' : '2 2'}
+            />
+
+            <line x1="7" y1="-15" x2="11" y2="1" stroke="#1E1916" strokeWidth="1.4" />
+            <line x1="5" y1="-15" x2="10" y2="-16" stroke="#1E1916" strokeWidth="1.4" />
+            <rect
+              x="-8"
+              y="-19"
+              width="5.5"
+              height="9"
+              rx="1"
+              fill="#C85A32"
+              stroke="#1E1916"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M -2 -9 L -6 -1 L -8 1 M -1 -9 L 4 -3 L 5 1"
+              fill="none"
+              stroke="#1E1916"
+              strokeWidth="1.7"
+              strokeLinecap="square"
+            />
+            <path
+              d="M -2 -9 L 1 -18"
+              fill="none"
+              stroke="#1E1916"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 0 -16 L 7 -14"
+              fill="none"
+              stroke="#1E1916"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle
+              cx="2"
+              cy="-22.5"
+              r="3"
+              fill="#F2ECE0"
+              stroke="#1E1916"
+              strokeWidth="1.5"
+            />
+            <path d="M -1 -23.5 L 5 -23.5" stroke="#C85A32" strokeWidth="1.5" />
+
+            <g transform="translate(0, -34)">
+              <rect x="-21" y="-9" width="42" height="12" rx="1.5" fill="#1E1916" />
+              <text
+                x="0"
+                y="-0.5"
+                textAnchor="middle"
+                fontSize="8"
+                fontWeight="700"
+                fontFamily="IBM Plex Mono, monospace"
