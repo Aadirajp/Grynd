@@ -233,3 +233,83 @@ export function MountainBlueprint({
             <text
               x="82"
               y="30"
+              fontFamily="IBM Plex Mono, monospace"
+              fontSize="9"
+              fontWeight="700"
+              fill="#2B6E6E"
+            >
+              SOLO: {expedition.soloMasteryCount}
+            </text>
+            <text
+              x="148"
+              y="30"
+              fontFamily="IBM Plex Mono, monospace"
+              fontSize="9"
+              fontWeight="700"
+              fill="#C85A32"
+            >
+              REV: {expedition.reviseCount}
+            </text>
+            <text
+              x="8"
+              y="44"
+              fontFamily="IBM Plex Mono, monospace"
+              fontSize="8.5"
+              fill="#66594E"
+            >
+              RANK: {expedition.rankTitle}
+            </text>
+          </g>
+
+          {/* Background Pen-and-Ink Mountain Silhouette */}
+          <path
+            d="M 54 274 L 74 266 L 144 242 L 184 238 L 246 196 L 292 204 L 356 164 L 404 174 L 478 122 L 518 138 L 584 96 L 634 112 L 708 62 L 750 78 L 832 34 L 892 42 L 914 274 Z"
+            fill="#EAE2D3"
+            fillOpacity="0.62"
+            stroke="#1E1916"
+            strokeWidth="1.35"
+          />
+
+          <path
+            d="M 246 196 L 266 238 M 356 164 L 382 224 M 478 122 L 502 194 M 584 96 L 612 174 M 708 62 L 736 154 M 832 34 L 856 140"
+            stroke="#C2B59F"
+            strokeWidth="1"
+          />
+          <path
+            d="M 110 274 L 184 238 M 292 274 L 356 164 M 460 274 L 518 138 M 620 274 L 708 62 M 790 274 L 892 42"
+            stroke="#CFC4AF"
+            strokeWidth="0.9"
+            strokeDasharray="2 3"
+          />
+
+          <g fontFamily="IBM Plex Mono, monospace" fontSize="9.5" fill="#1E1916">
+            <text x="64" y="293" fontWeight="700">
+              BASE: 0% / WARMUP
+            </text>
+            <text x="896" y="293" textAnchor="end" fontWeight="700" fill="#C85A32">
+              SUMMIT: 100%
+            </text>
+            <line x1="176" y1="289" x2="808" y2="289" stroke="#66594E" strokeWidth="0.9" />
+            <path d="M 181 286 L 176 289 L 181 292" fill="none" stroke="#66594E" strokeWidth="0.9" />
+            <path d="M 803 286 L 808 289 L 803 292" fill="none" stroke="#66594E" strokeWidth="0.9" />
+            <rect x="434" y="281" width="116" height="14" fill="#F2ECE0" />
+            <text x="492" y="292" textAnchor="middle" fill="#66594E" fontSize="9">
+              {totalUnits} ASCENT UNITS
+            </text>
+          </g>
+
+          {/* Unclimbed Dashed Trail Ahead */}
+          <path
+            ref={pathRef}
+            d={TRAIL_PATH_D}
+            fill="none"
+            stroke="#66594E"
+            strokeWidth="1.75"
+            strokeDasharray="5 5"
+          />
+
+          {/* Completed Active Climb Trail in Burnt Terracotta */}
+          <path
+            d={TRAIL_PATH_D}
+            fill="none"
+            stroke="#C85A32"
