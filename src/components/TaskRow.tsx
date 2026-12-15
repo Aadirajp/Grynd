@@ -68,3 +68,69 @@ export function TaskRow({
             rel="noopener noreferrer"
             className="font-mono-tech text-[10px] px-1.5 py-0.5 border border-[#C2B59F] bg-[#EAE2D3] text-[#1E1916] hover:border-[#C85A32] hover:text-[#C85A32] rounded-[2px] transition-colors duration-[120ms]"
           >
+            YT {video.durationFormatted} ↗
+          </a>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[11px]">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#66594E]">
+            {video.topic}
+          </span>
+          <span className="text-[#C2B59F]">|</span>
+
+          {pl ? (
+            <div className="inline-flex items-center gap-1.5 flex-wrap">
+              <a
+                href={pl.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E] hover:bg-[#2B6E6E] hover:text-[#F2ECE0] rounded-[2px] font-semibold transition-colors duration-[120ms]"
+              >
+                <span>
+                  {pl.platform === 'leetcode'
+                    ? `LC ${pl.number ? `#${pl.number}` : ''}: ${pl.title}`
+                    : `GFG: ${pl.title}`}
+                </span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <span
+                className={`px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.05em] rounded-[2px] border ${
+                  pl.difficulty === 'Easy'
+                    ? 'border-[#2B6E6E] text-[#2B6E6E] bg-[#EAE2D3]'
+                    : pl.difficulty === 'Medium'
+                    ? 'border-[#C9821E] text-[#C9821E] bg-[#F2ECE0]'
+                    : 'border-[#1E1916] bg-[#C85A32] text-[#F2ECE0]'
+                }`}
+              >
+                {pl.difficulty}
+              </span>
+              {pl.platform !== 'leetcode' && (
+                <a
+                  href={video.leetcodeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#2B6E6E] bg-[#EAE2D3] text-[#2B6E6E] hover:bg-[#2B6E6E] hover:text-[#F2ECE0] rounded-[2px] font-medium transition-colors duration-[120ms]"
+                >
+                  <span>{video.questionTitle} ↗</span>
+                </a>
+              )}
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-1.5 flex-wrap">
+              <span className="px-1.5 py-0.5 text-[10px] uppercase tracking-[0.06em] border border-[#C2B59F] bg-[#EAE2D3] text-[#66594E] rounded-[2px]">
+                Concept
+              </span>
+              <a
+                href={video.leetcodeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E] hover:bg-[#2B6E6E] hover:text-[#F2ECE0] rounded-[2px] font-semibold transition-colors duration-[120ms]"
+              >
+                <span>{video.questionTitle} ↗</span>
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Solved Alone / Revise Toggle */}
