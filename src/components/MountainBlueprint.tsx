@@ -313,3 +313,73 @@ export function MountainBlueprint({
             d={TRAIL_PATH_D}
             fill="none"
             stroke="#C85A32"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            strokeDasharray={`${completedDashLength} ${pathMetrics.totalLength + 20}`}
+            style={{ transition: 'stroke-dasharray 260ms ease-out' }}
+          />
+
+          {/* Summit Beacon Flag in Burnt Terracotta */}
+          <g transform="translate(892, 42)">
+            <line x1="0" y1="0" x2="0" y2="-22" stroke="#1E1916" strokeWidth="1.5" />
+            <polygon
+              points="0,-22 15,-17 0,-12"
+              fill="#C85A32"
+              stroke="#1E1916"
+              strokeWidth="1"
+            />
+          </g>
+
+          {/* 8 Milestone Callout Leader Lines + Camp I/II/III Slate-Teal Tags */}
+          {MILESTONES.map((m) => {
+            const reached = clampedPct >= m.pct && (m.pct > 0 || completedUnits > 0);
+            const isCurrentTopic = activeMilestone === m.label;
+            const lx = m.x + m.calloutDx;
+            const ly = m.y + m.calloutDy;
+
+            return (
+              <g key={m.label}>
+                <line
+                  x1={m.x}
+                  y1={m.y}
+                  x2={lx}
+                  y2={ly + 6}
+                  stroke={isCurrentTopic ? '#C85A32' : reached ? '#1E1916' : '#66594E'}
+                  strokeWidth="0.95"
+                />
+                <circle
+                  cx={m.x}
+                  cy={m.y}
+                  r={isCurrentTopic ? 4.2 : 3}
+                  fill={isCurrentTopic ? '#C85A32' : reached ? '#2B6E6E' : '#F2ECE0'}
+                  stroke="#1E1916"
+                  strokeWidth="1.3"
+                />
+                {m.campTag && (
+                  <g transform={`translate(${lx}, ${ly - 15})`}>
+                    <rect
+                      x="-21"
+                      y="-7"
+                      width="42"
+                      height="11"
+                      rx="1.5"
+                      fill={reached ? '#C85A32' : '#EAE2D3'}
+                      stroke="#C85A32"
+                      strokeWidth="0.85"
+                    />
+                    <text
+                      x="0"
+                      y="1"
+                      textAnchor="middle"
+                      fontSize="7"
+                      fontWeight="700"
+                      fontFamily="IBM Plex Mono, monospace"
+                      fill={reached ? '#F2ECE0' : '#C85A32'}
+                    >
+                      {m.campTag}
+                    </text>
+                  </g>
+                )}
+                <text
+                  x={lx}
+                  y={ly}
