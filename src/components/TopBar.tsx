@@ -100,3 +100,51 @@ export function TopBar({
         {/* Right: Nav Links + Live IST Date + XP + SFX + Install + Sync Pill + Sign Out */}
         <div className="flex flex-wrap items-center gap-2 md:gap-3">
           <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
+            {(
+              [
+                { id: 'today', label: 'Today' },
+                { id: 'roadmap', label: 'Roadmap' },
+                { id: 'revision', label: 'Revision Queue' },
+              ] as const
+            ).map((item) => {
+              const active = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectView(item.id)}
+                  className={`px-2.5 py-1 text-[11px] font-mono-tech uppercase tracking-[0.05em] rounded-[2px] transition-colors duration-[120ms] cursor-pointer ${
+                    active
+                      ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
+                      : 'text-[#1E1916] hover:bg-[#DFD6C5]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onOpenBackup}
+              className="px-2 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] rounded-[2px] border border-[#C2B59F] bg-[#F2ECE0] text-[#1E1916] hover:border-[#1E1916] transition-colors duration-[120ms] cursor-pointer"
+            >
+              JSON
+            </button>
+
+            {canInstall && (
+              <button
+                type="button"
+                onClick={onInstall}
+                className="px-2 py-0.5 text-[10px] font-mono-tech font-bold uppercase tracking-[0.05em] rounded-[2px] border border-[#1E1916] bg-[#C85A32] text-[#F2ECE0] hover:bg-[#1E1916] transition-colors duration-[120ms] cursor-pointer"
+              >
+                Install App
+              </button>
+            )}
+            {/* Live IST Date & Day Pill */}
+            <span
+              className="hidden md:inline-flex items-center px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.06em] rounded-[2px] border border-[#1E1916] bg-[#271F1B] text-[#F2ECE0]"
+              title="Live current date in IST (Asia/Kolkata)"
+            >
