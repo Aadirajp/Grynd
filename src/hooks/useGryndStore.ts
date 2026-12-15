@@ -558,3 +558,130 @@ export function useGryndStore(): GryndStore {
       if (ids.length === 0) return;
       playCheckpointSeal(sfxEnabled);
       emitStamp('CATCH-UP LOCKED', `${ids.length} UNITS RECORDED`, 'espresso');
+      persistProgress((prev) => ({
+        ...prev,
+        completed_ids: Array.from(new Set([...prev.completed_ids, ...ids])),
+      }));
+    },
+    [sfxEnabled, emitStamp, persistProgress]
+  );
+
+  const toggleRevision = useCallback(
+    (id: string) => {
+      const currentlyNeedsRevision = progress.revision_ids.includes(id);
+      if (currentlyNeedsRevision) {
+        playSoloLock(sfxEnabled);
+        setMeta((prev) => {
+          const next: LocalGamificationMeta = {
+            ...prev,
+            comebackIds: Array.from(new Set([...prev.comebackIds, id])),
+          };
+          saveLocalMeta(next, userId);
+          return next;
+        });
+        emitStamp('REVISED & LOCKED', '+35 XP // COMEBACK +1', 'ochre');
+      } else {
+        playTickStamp(sfxEnabled);
+        emitStamp('STAGED FOR REVISION', '+15 XP NOW // DAY 6 QUEUE', 'ink');
+      }
+
+      persistProgress((prev) => {
+        const exists = prev.revision_ids.includes(id);
+        return {
+          ...prev,
+          revision_ids: exists
+            ? prev.revision_ids.filter((x) => x !== id)
+            : [...prev.revision_ids, id],
+        };
+      });
+    },
+    [progress.revision_ids, sfxEnabled, emitStamp, persistProgress, userId]
+  );
+
+  const setDailyLoad = useCallback(
+    (load: DailyLoad) => {
+      playTickStamp(sfxEnabled);
+      persistProgress((prev) => ({
+        ...prev,
+        daily_load: load,
+      }));
+    },
+    [sfxEnabled, persistProgress]
+  );
+
+  const toggleSkipToday = useCallback(() => {
+    const today = getISTDateString();
+    playTickStamp(sfxEnabled);
+    persistProgress((prev) => {
+      const exists = prev.skipped_dates.includes(today);
+      return {
+        ...prev,
+        skipped_dates: exists
+          ? prev.skipped_dates.filter((d) => d !== today)
+          : [...prev.skipped_dates, today],
+      };
+    });
+  }, [sfxEnabled, persistProgress]);
+
+  const recordSkippedDates = useCallback(
+    (dates: string[]) => {
+      if (dates.length === 0) return;
+      persistProgress((prev) => {
+        const existing = new Set(prev.skipped_dates);
+        const missing = dates.filter((d) => !existing.has(d));
+        if (missing.length === 0) return prev;
+        return {
+          ...prev,
+          skipped_dates: [...prev.skipped_dates, ...missing].sort(),
+        };
+      });
+    },
+    [persistProgress]
+  );
+
+  const importProgress = useCallback(
+    (raw: unknown): boolean => {
+      if (!raw || typeof raw !== 'object') return false;
+      const candidate = raw as Partial<UserProgressState>;
+      if (!Array.isArray(candidate.completed_ids)) return false;
+      playCheckpointSeal(sfxEnabled);
+      emitStamp('JSON IMPORTED', 'PROGRESS RESTORED', 'espresso');
+      persistProgress(() => sanitizeProgress(candidate));
+      return true;
+    },
+    [sfxEnabled, emitStamp, persistProgress]
+  );
+
+  const signOut = useCallback(async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+  }, []);
+
+  return {
+    progress,
+    todayStr,
+    hydrated,
+    syncStatus,
+    session,
+    authLoading,
+    isSupabaseEnabled: isSupabaseConfigured,
+    sfxEnabled,
+    comebackIds: meta.comebackIds,
+    bonusVideoIds: meta.bonusVideoIds,
+    pushedTodayIds: meta.pushedTodayDate === todayStr ? meta.pushedTodayIds : [],
+    expeditionLog: meta.log,
+    lastStamp,
+    toggleSfx,
+    emitStamp,
+    pullNextBonusTask,
+    toggleComplete,
+    markManyComplete,
+    toggleRevision,
+    setDailyLoad,
+    toggleSkipToday,
+    recordSkippedDates,
+    importProgress,
+    signOut,
+  };
+}
