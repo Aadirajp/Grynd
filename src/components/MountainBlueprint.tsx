@@ -148,3 +148,88 @@ export function MountainBlueprint({
           {/* Horizontal Elevation Datum Lines */}
           {[
             { pct: '100%', y: 42 },
+            { pct: '75%', y: 98 },
+            { pct: '50%', y: 154 },
+            { pct: '25%', y: 210 },
+            { pct: '0%', y: 266 },
+          ].map((line) => (
+            <g key={line.pct}>
+              <line
+                x1="54"
+                y1={line.y}
+                x2="914"
+                y2={line.y}
+                stroke="#CFC4AF"
+                strokeWidth="0.9"
+                strokeDasharray="3 4"
+              />
+              <text
+                x="48"
+                y={line.y + 3}
+                textAnchor="end"
+                fill="#66594E"
+                fontSize="9"
+                fontFamily="IBM Plex Mono, monospace"
+              >
+                {line.pct}
+              </text>
+            </g>
+          ))}
+
+          <line x1="54" y1="36" x2="54" y2="274" stroke="#66594E" strokeWidth="1" />
+          <line x1="54" y1="274" x2="916" y2="274" stroke="#66594E" strokeWidth="1" />
+
+          {/* Architectural Blueprint Emblem Seal (Logo untouched) */}
+          <g opacity="0.22">
+            <rect
+              x="76"
+              y="40"
+              width="52"
+              height="52"
+              rx="2"
+              fill="none"
+              stroke="#1E1916"
+              strokeWidth="1"
+              strokeDasharray="2 2"
+            />
+            <image href="/grynd-logo.png" x="82" y="46" width="40" height="40" />
+          </g>
+
+          {/* Expedition Permit / Elevation Callout Block */}
+          <g transform="translate(142, 40)">
+            <rect
+              x="0"
+              y="0"
+              width="214"
+              height="52"
+              rx="2"
+              fill="#F2ECE0"
+              fillOpacity="0.94"
+              stroke="#1E1916"
+              strokeWidth="1.1"
+            />
+            <rect x="0" y="0" width="214" height="15" fill="#271F1B" />
+            <text
+              x="8"
+              y="10.5"
+              fontFamily="IBM Plex Mono, monospace"
+              fontSize="8.5"
+              fontWeight="700"
+              fill="#F2ECE0"
+              letterSpacing="0.8"
+            >
+              EXPEDITION PERMIT // GRYND-2026
+            </text>
+            <text
+              x="8"
+              y="30"
+              fontFamily="IBM Plex Mono, monospace"
+              fontSize="9"
+              fontWeight="700"
+              fill="#C9821E"
+            >
+              XP: {expedition.totalXp}
+            </text>
+            <text
+              x="82"
+              y="30"
