@@ -153,3 +153,123 @@ export function SpecSidebar({
             >
               Active
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!schedule.todaySkipped) onToggleSkipToday();
+              }}
+              className={`py-1.5 px-2 text-[11px] font-mono-tech border-l border-[#1E1916] transition-colors duration-[120ms] cursor-pointer ${
+                schedule.todaySkipped
+                  ? 'bg-[#C85A32] text-[#F2ECE0] font-semibold'
+                  : 'bg-[#F2ECE0] text-[#1E1916] hover:bg-[#EAE2D3]'
+              }`}
+            >
+              Skip Today (+1 Day)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Giant Elevation & XP Readout */}
+      <div className="border border-[#1E1916] rounded-[3px] bg-[#EAE2D3] p-4 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#66594E]">
+            ELEVATION READOUT
+          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="px-1.5 py-0.5 font-mono-tech text-[9px] font-bold uppercase tracking-[0.06em] border border-[#C9821E] bg-[#F2ECE0] text-[#C9821E] rounded-[2px]">
+              {schedule.streakDays}D STREAK
+            </span>
+            {isTodayGoalLocked && (
+              <span className="stamp-enter px-1.5 py-0.5 font-mono-tech text-[9px] font-bold uppercase tracking-[0.08em] bg-[#C85A32] text-[#F2ECE0] rounded-[2px]">
+                STREAK +1
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="font-mono-tech text-[44px] leading-none font-bold tracking-[-0.03em] text-[#1E1916]">
+          {schedule.elevationPercent.toFixed(1)}
+          <span className="text-[#C85A32]">%</span>
+        </div>
+
+        <p className="font-mono-tech text-[11px] leading-snug text-[#1E1916]">
+          {schedule.completedVideoCount} of {schedule.totalVideoCount} videos completed.{' '}
+          {remainingVideos} remaining. {schedule.completedTotalUnits} / {schedule.totalAscentUnits} total units.
+        </p>
+
+        {/* XP / Solo Mastery / Comeback Strip */}
+        <div className="grid grid-cols-3 border border-[#1E1916] rounded-[2px] bg-[#F2ECE0] font-mono-tech text-center mt-1">
+          <div className="py-1.5 px-1 border-r border-[#C2B59F]">
+            <div className="text-[9px] uppercase text-[#66594E]">EXPEDITION XP</div>
+            <div className="text-[12px] font-bold text-[#C9821E]">{expedition.totalXp}</div>
+          </div>
+          <div className="py-1.5 px-1 border-r border-[#C2B59F]">
+            <div className="text-[9px] uppercase text-[#66594E]">SOLO LOCKS</div>
+            <div className="text-[12px] font-bold text-[#2B6E6E]">
+              {expedition.soloMasteryCount}
+            </div>
+          </div>
+          <div className="py-1.5 px-1">
+            <div className="text-[9px] uppercase text-[#66594E]">REVISION</div>
+            <div className="text-[12px] font-bold text-[#C85A32]">
+              {expedition.reviseCount} / {expedition.comebackCount}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Engineering Title Block (Logo Seal untouched) */}
+      <div className="border border-[#1E1916] rounded-[3px] bg-[#F2ECE0] overflow-hidden">
+        <div className="px-3 py-1.5 bg-[#EAE2D3] border-b border-[#1E1916] flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <img
+              src="/grynd-logo.png"
+              alt="GRYND Seal"
+              width={14}
+              height={14}
+              className="w-3.5 h-3.5 object-contain shrink-0"
+            />
+            <span className="font-mono-tech text-[10px] font-bold uppercase tracking-[0.14em] text-[#1E1916]">
+              ENGINEERING TITLE BLOCK
+            </span>
+          </div>
+          <span className="font-mono-tech text-[10px] text-[#66594E]">REV 2.0</span>
+        </div>
+        <div className="grid grid-cols-2 font-mono-tech text-[11px]">
+          <div className="p-2.5 border-b border-r border-[#C2B59F]">
+            <div className="text-[9px] uppercase tracking-[0.12em] text-[#66594E]">PART</div>
+            <div className="font-semibold text-[#1E1916] mt-0.5">GRYND Python DSA</div>
+          </div>
+          <div className="p-2.5 border-b border-[#C2B59F]">
+            <div className="text-[9px] uppercase tracking-[0.12em] text-[#66594E]">METHOD</div>
+            <div className="font-semibold text-[#1E1916] mt-0.5">5 Days + 2 Revision</div>
+          </div>
+          <div className="p-2.5 border-b border-r border-[#C2B59F]">
+            <div className="text-[9px] uppercase tracking-[0.12em] text-[#66594E]">EST. FINISH</div>
+            <div className="font-bold text-[#2B6E6E] mt-0.5">
+              {formatShortDate(schedule.estimatedFinishDate)}
+            </div>
+          </div>
+          <div className="p-2.5 border-b border-[#C2B59F]">
+            <div className="text-[9px] uppercase tracking-[0.12em] text-[#66594E]">WATCH TIME</div>
+            <div className="font-semibold text-[#1E1916] mt-0.5">
+              {formatHoursMinutes(schedule.watchTimeDoneSeconds)} /{' '}
+              {formatHoursMinutes(schedule.watchTimeLeftSeconds)}
+            </div>
+          </div>
+          <div className="p-2.5 border-r border-[#C2B59F]">
+            <div className="text-[9px] uppercase tracking-[0.12em] text-[#66594E]">SCALE</div>
+            <div className="font-semibold text-[#1E1916] mt-0.5">
+              1:{schedule.totalAscentUnits}
+            </div>
+          </div>
+          <div className="p-2.5">
+            <div className="text-[9px] uppercase tracking-[0.12em] text-[#66594E]">SHEET</div>
+            <div className="font-semibold text-[#1E1916] mt-0.5">1 of 1</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
