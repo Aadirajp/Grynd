@@ -403,3 +403,186 @@ export function TodayView({
                     checked={done}
                     onChange={() => onToggleComplete(drill.id)}
                     aria-label={`Mark ${drill.title} complete`}
+                    className="draft-checkbox mt-0.5"
+                  />
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono-tech text-[10px] font-bold text-[#C85A32]">
+                        DRILL 0{i + 1}
+                      </span>
+                      <span
+                        className={`font-heading text-[13px] font-semibold ${
+                          done ? 'line-through text-[#66594E]' : 'text-[#1E1916]'
+                        }`}
+                      >
+                        {drill.title}
+                      </span>
+                      {done && (
+                        <span className="stamp-enter px-1.5 py-0.5 font-mono-tech text-[9px] font-bold uppercase border border-[#C9821E] bg-[#C9821E] text-[#F2ECE0] rounded-[2px]">
+                          +25 XP
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-mono-tech text-[11px] text-[#66594E]">
+                      {drill.description}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono-tech text-[10px]">
+                      <a
+                        href={drill.youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2 py-0.5 border border-[#C2B59F] bg-[#EAE2D3] text-[#1E1916] hover:border-[#C85A32] hover:text-[#C85A32] rounded-[2px] transition-colors duration-[120ms]"
+                      >
+                        Watch Lecture ↗
+                      </a>
+                      <a
+                        href={drill.leetcodeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2 py-0.5 border border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E] hover:bg-[#2B6E6E] hover:text-[#F2ECE0] rounded-[2px] font-semibold transition-colors duration-[120ms]"
+                      >
+                        {drill.questionTitle} ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : day.dayType === 'oop' && day.oopPitStop ? (
+        <div>
+          <div className="px-4 py-2.5 border-b border-[#C2B59F] bg-[#271F1B] text-[#F2ECE0] font-mono-tech text-[11px]">
+            CHECKPOINT // {day.oopPitStop.subtitle}
+          </div>
+          <div className="px-4 py-3 border-b border-[#C2B59F] bg-[#EAE2D3]/45 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={completedSet.has(day.oopPitStop.video.id)}
+                onChange={() => onToggleComplete(day.oopPitStop!.video.id)}
+                aria-label="Mark OOP Pit Stop video complete"
+                className="draft-checkbox"
+              />
+              <div className="flex flex-col">
+                <a
+                  href={day.oopPitStop.video.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-heading text-[14px] font-semibold text-[#1E1916] underline decoration-[#C85A32] underline-offset-2"
+                >
+                  {day.oopPitStop.video.title} ↗
+                </a>
+                <span className="font-mono-tech text-[10px] text-[#66594E]">
+                  PRE-LINKED LIST REQUIREMENT // CLASSES, __init__, self
+                </span>
+              </div>
+            </div>
+            <span className="font-mono-tech text-[11px] px-2 py-0.5 border border-[#1E1916] bg-[#F2ECE0] rounded-[2px]">
+              {day.oopPitStop.video.durationFormatted}
+            </span>
+          </div>
+          {day.oopPitStop.checklist.map((item, i) => {
+            const done = completedSet.has(item.id);
+            return (
+              <div
+                key={item.id}
+                className={`flex items-start gap-3 px-4 py-3 border-b border-[#C2B59F] last:border-b-0 ${
+                  done ? 'bg-[#EAE2D3]/65' : 'bg-[#F2ECE0]'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={done}
+                  onChange={() => onToggleComplete(item.id)}
+                  aria-label={`Mark ${item.title} complete`}
+                  className="draft-checkbox mt-0.5"
+                />
+                <div className="flex flex-col gap-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-tech text-[10px] font-bold text-[#C85A32]">
+                      OOP DRILL 0{i + 1}
+                    </span>
+                    <span
+                      className={`font-heading text-[13px] font-semibold ${
+                        done ? 'line-through text-[#66594E]' : 'text-[#1E1916]'
+                      }`}
+                    >
+                      {item.title}
+                    </span>
+                  </div>
+                  <p className="font-mono-tech text-[11px] text-[#66594E]">
+                    {item.description}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono-tech text-[10px]">
+                    <a
+                      href={item.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 border border-[#C2B59F] bg-[#EAE2D3] text-[#1E1916] hover:border-[#C85A32] hover:text-[#C85A32] rounded-[2px]"
+                    >
+                      Watch Lecture ↗
+                    </a>
+                    <a
+                      href={item.leetcodeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 border border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E] hover:bg-[#2B6E6E] hover:text-[#F2ECE0] rounded-[2px] font-semibold"
+                    >
+                      {item.questionTitle} ↗
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : day.dayType === 'learn' ? (
+        <div>
+          <div className="px-4 py-2 border-b border-[#C2B59F] bg-[#F2ECE0] font-mono-tech text-[11px] text-[#66594E]">
+            {day.subtitle}
+          </div>
+          {day.videos.map((v) => (
+            <TaskRow
+              key={v.id}
+              video={v}
+              isCompleted={completedSet.has(v.id)}
+              needsRevision={revisionSet.has(v.id)}
+              onToggleComplete={() => onToggleComplete(v.id)}
+              onToggleRevision={() => onToggleRevision(v.id)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div>
+          <div className="px-4 py-2.5 border-b border-[#C2B59F] bg-[#F2ECE0] font-mono-tech text-[11px] text-[#66594E]">
+            {day.subtitle}
+          </div>
+          {day.revisionPoolVideos && day.revisionPoolVideos.length > 0 ? (
+            day.revisionPoolVideos.map((v) => {
+              const revTaskId =
+                day.dayType === 'revision_needs'
+                  ? `rev1-w${day.weekNumber}-${v.id}`
+                  : `rev2-w${day.weekNumber}-${v.id}`;
+              return (
+                <TaskRow
+                  key={revTaskId}
+                  video={v}
+                  isCompleted={completedSet.has(revTaskId)}
+                  needsRevision={revisionSet.has(v.id)}
+                  revisionMode={day.dayType === 'revision_needs'}
+                  onToggleComplete={() => onToggleComplete(revTaskId)}
+                  onToggleRevision={() => onToggleRevision(v.id)}
+                />
+              );
+            })
+          ) : (
+            <div className="p-5 font-mono-tech text-[12px] text-[#66594E]">
+              Zero pending revision items for this cycle. Use this slot to benchmark runtime on earlier LeetCode problems.
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
