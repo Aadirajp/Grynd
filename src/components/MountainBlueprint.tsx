@@ -1,0 +1,150 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { MilestoneKey } from '../types/curriculum';
+import type { ExpeditionSummary } from '../lib/gamification';
+
+interface MountainBlueprintProps {
+  elevationPercent: number;
+  completedVideos: number;
+  totalVideos: number;
+  completedUnits: number;
+  totalUnits: number;
+  activeMilestone?: MilestoneKey;
+  expedition: ExpeditionSummary;
+  expeditionLog: string[];
+}
+
+interface MilestoneNode {
+  label: MilestoneKey;
+  campTag?: string;
+  pct: number;
+  x: number;
+  y: number;
+  calloutDx: number;
+  calloutDy: number;
+}
+
+const MILESTONES: MilestoneNode[] = [
+  { label: 'WARMUP', pct: 0, x: 74, y: 266, calloutDx: -14, calloutDy: -28 },
+  { label: 'ARRAYS', pct: 14, x: 184, y: 238, calloutDx: -18, calloutDy: -34 },
+  { label: 'STRINGS', campTag: 'CAMP I', pct: 28, x: 292, y: 204, calloutDx: -18, calloutDy: -34 },
+  { label: 'HASHING', pct: 42, x: 404, y: 174, calloutDx: -18, calloutDy: -34 },
+  { label: 'RECURSION', campTag: 'CAMP II', pct: 56, x: 518, y: 138, calloutDx: -24, calloutDy: -34 },
+  { label: 'LINKED LISTS', pct: 70, x: 634, y: 112, calloutDx: -24, calloutDy: -34 },
+  { label: 'TREES', campTag: 'CAMP III', pct: 84, x: 750, y: 78, calloutDx: -20, calloutDy: -34 },
+  { label: 'GRAPHS', pct: 98, x: 868, y: 48, calloutDx: -56, calloutDy: -24 },
+];
+
+const TRAIL_PATH_D =
+  'M 74 266 C 118 256, 146 248, 184 238 C 228 226, 255 216, 292 204 C 336 190, 368 184, 404 174 C 448 162, 480 150, 518 138 C 562 124, 596 120, 634 112 C 678 102, 712 90, 750 78 C 794 64, 832 56, 868 48 L 892 42';
+
+export function MountainBlueprint({
+  elevationPercent,
+  completedVideos,
+  totalVideos,
+  completedUnits,
+  totalUnits,
+  activeMilestone,
+  expedition,
+  expeditionLog,
+}: MountainBlueprintProps) {
+  const pathRef = useRef<SVGPathElement | null>(null);
+  const [pathMetrics, setPathMetrics] = useState<{
+    totalLength: number;
+    climberX: number;
+    climberY: number;
+    angleDeg: number;
+  }>({
+    totalLength: 880,
+    climberX: 74,
+    climberY: 266,
+    angleDeg: -15,
+  });
+
+  const clampedPct = Math.max(0, Math.min(100, elevationPercent));
+
+  useEffect(() => {
+    const pathEl = pathRef.current;
+    if (!pathEl) return;
+    const totalLength = pathEl.getTotalLength();
+    const targetLen = (clampedPct / 100) * totalLength;
+    const pt = pathEl.getPointAtLength(targetLen);
+    const ptAhead = pathEl.getPointAtLength(Math.min(totalLength, targetLen + 4));
+    const ptBehind = pathEl.getPointAtLength(Math.max(0, targetLen - 4));
+    const angleRad = Math.atan2(ptAhead.y - ptBehind.y, ptAhead.x - ptBehind.x);
+    const angleDeg = (angleRad * 180) / Math.PI;
+
+    setPathMetrics({
+      totalLength,
+      climberX: pt.x,
+      climberY: pt.y,
+      angleDeg,
+    });
+  }, [clampedPct]);
+
+  // Keep the climber small on the trail while subtly scaling closer as progress increases (0.56 -> 0.82)
+  const climberScale = useMemo(() => 0.56 + (clampedPct / 100) * 0.26, [clampedPct]);
+  const completedDashLength = (clampedPct / 100) * pathMetrics.totalLength;
+  const slopeGradeDeg = Math.round(Math.abs(pathMetrics.angleDeg)) || 16;
+
+  return (
+    <section
+      className="relative border border-[#1E1916] rounded-[3px] bg-[#F2ECE0]/95 overflow-hidden"
+      aria-label="DSA Ascent Profile Blueprint"
+    >
+      {/* Top Architectural Dimension Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-[#C2B59F] bg-[#EAE2D3]">
+        <div className="flex items-center gap-2">
+          <img
+            src="/grynd-logo.png"
+            alt="GRYND Emblem"
+            width={16}
+            height={16}
+            className="w-4 h-4 object-contain shrink-0"
+          />
+          <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.12em] text-[#1E1916]">
+            DSA ASCENT PROFILE // SHEET A-01
+          </h2>
+          {expedition.latestClearedCheckpoint && (
+            <span
+              key={expedition.latestClearedCheckpoint.key}
+              className="stamp-enter hidden sm:inline-block px-2 py-0.5 text-[9px] font-mono-tech font-bold uppercase tracking-[0.08em] border border-[#1E1916] bg-[#C85A32] text-[#F2ECE0] rounded-[2px]"
+            >
+              CHECKPOINT CLEARED: {expedition.latestClearedCheckpoint.key}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5 font-mono-tech text-[11px] text-[#1E1916]">
+          <span className="px-2 py-0.5 border border-[#C9821E] bg-[#F2ECE0] rounded-[2px]">
+            Elev: <strong className="text-[#C85A32]">{clampedPct.toFixed(1)}%</strong> ({completedVideos} / {totalVideos} videos · {completedUnits} / {totalUnits} units)
+          </span>
+          <span className="text-[#2B6E6E] font-semibold hidden sm:inline">
+            SLOPE: ∠ {slopeGradeDeg}°
+          </span>
+        </div>
+      </div>
+
+      {/* Main SVG Blueprint Drawing */}
+      <div className="relative w-full">
+        <svg
+          viewBox="0 0 960 320"
+          className="w-full h-auto block select-none"
+          role="img"
+          aria-label={`Mountain ascent diagram at ${clampedPct.toFixed(1)} percent completion`}
+        >
+          {/* Corner Registration Crosshairs (+) */}
+          {[
+            [18, 18],
+            [942, 18],
+            [18, 302],
+            [942, 302],
+          ].map(([cx, cy], idx) => (
+            <g key={idx} stroke="#66594E" strokeWidth="1">
+              <line x1={cx - 6} y1={cy} x2={cx + 6} y2={cy} />
+              <line x1={cx} y1={cy - 6} x2={cx} y2={cy + 6} />
+              <circle cx={cx} cy={cy} r="2.2" fill="none" />
+            </g>
+          ))}
+
+          {/* Horizontal Elevation Datum Lines */}
+          {[
+            { pct: '100%', y: 42 },
