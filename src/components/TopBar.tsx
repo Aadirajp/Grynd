@@ -148,3 +148,69 @@ export function TopBar({
               className="hidden md:inline-flex items-center px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.06em] rounded-[2px] border border-[#1E1916] bg-[#271F1B] text-[#F2ECE0]"
               title="Live current date in IST (Asia/Kolkata)"
             >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C85A32] mr-1.5" />
+              {todayHeaderLabel}
+            </span>
+
+            {/* Live XP Pill (Warm Amber) */}
+            <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-mono-tech font-bold uppercase tracking-[0.06em] rounded-[2px] border border-[#C9821E] bg-[#F2ECE0] text-[#C9821E]">
+              {totalXp} XP
+            </span>
+
+            {/* SFX Mechanical Audio Toggle */}
+            <button
+              type="button"
+              onClick={onToggleSfx}
+              aria-pressed={sfxEnabled}
+              title="Toggle mechanical drafting sound effects"
+              className={`px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.06em] rounded-[2px] border transition-colors duration-[120ms] cursor-pointer ${
+                sfxEnabled
+                  ? 'border-[#1E1916] bg-[#1E1916] text-[#F2ECE0]'
+                  : 'border-[#C2B59F] bg-[#F2ECE0] text-[#66594E] hover:border-[#1E1916]'
+              }`}
+            >
+              SFX: {sfxEnabled ? 'ON' : 'OFF'}
+            </button>
+
+            {/* Live Sync Status Pill (Slate-Teal when SYNCED) */}
+            <span
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.08em] rounded-[2px] border ${
+                syncStatus === 'SYNCED'
+                  ? 'border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E]'
+                  : syncStatus === 'SAVING...'
+                  ? 'border-[#C9821E] bg-[#F2ECE0] text-[#C9821E]'
+                  : 'border-[#66594E] bg-[#EAE2D3] text-[#66594E]'
+              }`}
+              title={
+                syncStatus === 'LOCAL'
+                  ? 'Saved locally in browser (Supabase env vars not set)'
+                  : `Cloud sync status: ${syncStatus}`
+              }
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  syncStatus === 'SYNCED'
+                    ? 'bg-[#2B6E6E]'
+                    : syncStatus === 'SAVING...'
+                    ? 'bg-[#C9821E]'
+                    : 'bg-[#66594E]'
+                }`}
+              />
+              {syncStatus}
+            </span>
+
+            {isSupabaseEnabled && isSignedIn && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="px-2.5 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] rounded-[2px] border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] hover:bg-[#1E1916] hover:text-[#F2ECE0] transition-colors duration-[120ms] cursor-pointer"
+              >
+                Sign Out
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
