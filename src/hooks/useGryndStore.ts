@@ -199,6 +199,7 @@ export function useGryndStore(): GryndStore {
   const syncTimerRef = useRef<number | null>(null);
   const lastLocalWriteAtRef = useRef<number>(0);
   const stampSeqRef = useRef<number>(0);
+  const stampClearTimerRef = useRef<number | null>(null);
 
   const emitStamp = useCallback(
     (
@@ -208,7 +209,14 @@ export function useGryndStore(): GryndStore {
       playCheckpoint = false
     ) => {
       stampSeqRef.current += 1;
-      setLastStamp({ seq: stampSeqRef.current, label, detail, tone });
+      const seq = stampSeqRef.current;
+      setLastStamp({ seq, label, detail, tone });
+      if (stampClearTimerRef.current) {
+        window.clearTimeout(stampClearTimerRef.current);
+      }
+      stampClearTimerRef.current = window.setTimeout(() => {
+        setLastStamp((curr) => (curr?.seq === seq ? null : curr));
+      }, 4000);
       if (playCheckpoint) {
         playCheckpointSeal(sfxEnabled);
       }
