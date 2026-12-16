@@ -489,12 +489,12 @@ export function MountainBlueprint({
 
       {/* Ridge Checkpoints Seal Strip & Compact Expedition Log */}
       <div className="border-t border-[#C2B59F] bg-[#EAE2D3]/80 px-3.5 py-2 flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 font-mono-tech text-[9px] uppercase tracking-[0.07em]">
-          <span className="text-[#66594E] font-semibold mr-1">RIDGES:</span>
+        <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap font-mono-tech text-[9px] uppercase tracking-[0.07em] pb-0.5 md:pb-0">
+          <span className="text-[#66594E] font-semibold mr-1 shrink-0">RIDGES:</span>
           {expedition.checkpoints.map((cp) => (
             <span
               key={cp.key}
-              className={`px-1.5 py-0.5 border rounded-[2px] transition-colors duration-[140ms] ${
+              className={`px-1.5 py-0.5 border rounded-[2px] whitespace-nowrap shrink-0 transition-colors duration-[140ms] ${
                 cp.cleared
                   ? cp.key === 'SUMMIT'
                     ? 'border-[#1E1916] bg-[#C85A32] text-[#F2ECE0] font-bold'
