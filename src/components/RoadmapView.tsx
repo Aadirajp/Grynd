@@ -143,3 +143,83 @@ export function RoadmapView({
                   { id: 'advanced', label: 'L Advanced' },
                 ] as const
               ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => onChangePhaseFilter(f.id)}
+                  className={`px-2 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] border rounded-[2px] cursor-pointer transition-colors duration-[120ms] ${
+                    phaseFilter === f.id
+                      ? 'border-[#332722] bg-[#332722] text-[#F4F1EA]'
+                      : 'border-[#C8BFAF] bg-[#F4F1EA] text-[#332722] hover:border-[#332722]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter topic, video #, or LC#..."
+            aria-label="Filter roadmap"
+            className="px-2.5 py-1 text-[11px] font-mono-tech bg-[#F4F1EA] border border-[#332722] rounded-[2px] text-[#332722] placeholder:text-[#7A6C61] w-full sm:w-60 focus:outline-none"
+          />
+        </div>
+
+        {/* Bulk Catch-Up Bar when viewing All Videos (#001-#230) */}
+        {subView === 'all_videos' && (
+          <div className="pt-2 border-t border-[#C8BFAF] flex flex-wrap items-center justify-between gap-2.5 font-mono-tech text-[11px]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] uppercase tracking-[0.08em] text-[#7A6C61]">
+                WATCHED EARLIER:
+              </span>
+              <label className="inline-flex items-center gap-1.5 text-[#332722]">
+                <span>#001 to #</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={curriculum.totalVideos}
+                  value={catchUpUpTo}
+                  onChange={(e) => setCatchUpUpTo(e.target.value)}
+                  className="w-16 px-1.5 py-0.5 text-[11px] bg-[#F4F1EA] border border-[#332722] rounded-[2px] text-[#332722]"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={handleBulkMarkUpTo}
+                className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[#332722] bg-[#332722] text-[#F4F1EA] rounded-[2px] cursor-pointer hover:bg-[#3D2F29]"
+              >
+                Mark Watched
+              </button>
+              <button
+                type="button"
+                onClick={handleMarkWarmupDone}
+                className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[#332722] bg-[#F4F1EA] text-[#332722] rounded-[2px] cursor-pointer hover:bg-[#ECE7DC]"
+              >
+                Mark Warm-Up Days 1–3 Done
+              </button>
+            </div>
+
+            <div className="inline-flex border border-[#C8BFAF] rounded-[2px] overflow-hidden bg-[#F4F1EA]">
+              {(['all', 'unwatched', 'watched'] as const).map((wf, idx) => (
+                <button
+                  key={wf}
+                  type="button"
+                  onClick={() => setWatchFilter(wf)}
+                  className={`px-2 py-0.5 text-[10px] uppercase cursor-pointer ${
+                    idx > 0 ? 'border-l border-[#C8BFAF]' : ''
+                  } ${
+                    watchFilter === wf
+                      ? 'bg-[#332722] text-[#F4F1EA] font-semibold'
+                      : 'text-[#332722] hover:bg-[#ECE7DC]'
+                  }`}
+                >
+                  {wf}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
