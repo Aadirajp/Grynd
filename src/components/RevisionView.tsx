@@ -83,3 +83,47 @@ export function RevisionView({
             />
           ))
         ) : (
+          <div className="p-5 font-mono-tech text-[12px] text-[#7A6C61]">
+            Queue clear. Toggle any problem&apos;s button to &ldquo;Revise (+15 XP)&rdquo; to stage it for Week Day 6, then clear it here for a +35 XP Comeback Lock.
+          </div>
+        )}
+      </div>
+
+      {/* Spaced Repetition Pool */}
+      <div className="border border-[#332722] rounded-[3px] bg-[#F4F1EA] overflow-hidden">
+        <div className="px-4 py-3 bg-[#ECE7DC] border-b border-[#332722] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-col gap-0.5">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7A6C61]">
+              DAY 7 QUEUE // SPACED REPETITION
+            </span>
+            <h3 className="font-heading text-[15px] font-bold text-[#332722]">
+              Completed Problems Ready for Recall ({spacedPoolVideos.length})
+            </h3>
+          </div>
+          {nextRev2 && (
+            <span className="font-mono-tech text-[10px] px-2 py-0.5 border border-[#332722] bg-[#F4F1EA] rounded-[2px]">
+              NEXT REV DAY 2: {nextRev2.date}
+            </span>
+          )}
+        </div>
+
+        {spacedPoolVideos.length > 0 ? (
+          spacedPoolVideos.map((v) => (
+            <TaskRow
+              key={v.id}
+              video={v}
+              isCompleted={completedSet.has(v.id)}
+              needsRevision={revisionSet.has(v.id)}
+              onToggleComplete={() => onToggleComplete(v.id)}
+              onToggleRevision={() => onToggleRevision(v.id)}
+            />
+          ))
+        ) : (
+          <div className="p-5 font-mono-tech text-[12px] text-[#7A6C61]">
+            Complete problem videos in Today or Roadmap to populate your Day 7 spaced-repetition archive.
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
