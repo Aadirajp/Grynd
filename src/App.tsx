@@ -128,3 +128,103 @@ export function App() {
             break;
           }
           const c = day.oopPitStop.checklist.find((ch) => ch.id === id);
+          if (c) {
+            resolved = { id: c.id, kind: 'drill', sourceDayIndex: day.planIndex, sourceDayTitle: day.title, drill: c, topic: day.topic };
+            break;
+          }
+        }
+      }
+      if (!resolved && cand && cand.id === id) {
+        resolved = cand;
+      }
+      if (resolved) {
+        items.push(resolved);
+        seen.push(id);
+      }
+    }
+    const nextCand = getNextBonusCandidate(curriculum, schedule, progress, pushedTodayIds);
+    return { pushedBonusItems: items, nextBonusCandidate: nextCand };
+  }, [schedule, progress, pushedTodayIds]);
+
+  const expedition = useMemo(
+    () =>
+      computeExpeditionSummary(
+        curriculum,
+        progress,
+        schedule.elevationPercent,
+        comebackIds,
+        bonusVideoIds
+      ),
+    [progress, schedule.elevationPercent, comebackIds, bonusVideoIds]
+  );
+
+  const isTodayGoalLocked = Boolean(
+    schedule.todayDay &&
+      !schedule.todaySkipped &&
+      schedule.todayDay.trackableIds.length > 0 &&
+      schedule.todayDay.isComplete
+  );
+
+  const prevGoalLockedRef = useRef<boolean>(isTodayGoalLocked);
+  const prevClearedCountRef = useRef<number>(
+    expedition.checkpoints.filter((c) => c.cleared).length
+  );
+
+  useEffect(() => {
+    const clearedNow = expedition.checkpoints.filter((c) => c.cleared).length;
+    if (hydrated && clearedNow > prevClearedCountRef.current) {
+      const latest = expedition.latestClearedCheckpoint;
+      if (latest) {
+        emitStamp('CHECKPOINT CLEARED', `${latest.key} RIDGE SEALED`, 'espresso', true);
+      }
+    }
+    prevClearedCountRef.current = clearedNow;
+  }, [hydrated, expedition, emitStamp]);
+
+  useEffect(() => {
+    if (hydrated && isTodayGoalLocked && !prevGoalLockedRef.current) {
+      emitStamp('DAILY GOAL LOCKED', 'QUOTA SECURED · STREAK +1', 'espresso', true);
+    }
+    prevGoalLockedRef.current = isTodayGoalLocked;
+  }, [hydrated, isTodayGoalLocked, emitStamp]);
+
+  useEffect(() => {
+    if (hydrated && schedule.autoSkippedDates.length > 0) {
+      recordSkippedDates(schedule.autoSkippedDates);
+    }
+  }, [hydrated, schedule.autoSkippedDates, recordSkippedDates]);
+
+  const activeMilestone: MilestoneKey | undefined = useMemo(() => {
+    if (!schedule.todayDay) return 'WARMUP';
+    if (schedule.todayDay.videos.length > 0) {
+      return schedule.todayDay.videos[0].milestone;
+    }
+    if (schedule.todayDay.oopPitStop) return 'LINKED LISTS';
+    return 'WARMUP';
+  }, [schedule.todayDay]);
+
+  const handleSelectPhaseFromTopBar = (phase: PhaseId) => {
+    setPhaseFilter((prev) => (prev === phase ? 'all' : phase));
+    handleSelectView('roadmap');
+  };
+
+  const handleOpenEarlierChecklist = () => {
+    setRoadmapSubView('all_videos');
+    handleSelectView('roadmap');
+  };
+
+  const handlePullNextBonusTask = (candidate: BonusCandidate) => {
+    const title =
+      candidate.kind === 'video'
+        ? candidate.video.title
+        : candidate.kind === 'supp_video'
+        ? candidate.suppVideo.title
+        : candidate.drill.title;
+    pullNextBonusTask(candidate.id, title);
+  };
+
+  if (isSupabaseEnabled && authLoading) {
+    return (
+      <div className="min-h-screen blueprint-grid flex items-center justify-center font-mono-tech text-[12px] text-[#332722]">
+        INITIALIZING DRAFTING SHEET...
+      </div>
