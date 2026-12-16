@@ -103,21 +103,21 @@ export function RoadmapView({
 
   return (
     <section
-      className="border border-[#332722] rounded-[3px] bg-[#F4F1EA] overflow-hidden"
+      className="border border-[var(--border-strong)] rounded-[3px] bg-[var(--bg-paper)] overflow-hidden"
       aria-label="Full Curriculum Roadmap"
     >
       {/* Top Mode & Filter Bar */}
-      <div className="px-3.5 md:px-4 py-3 bg-[#EAE2D3] border-b border-[#1E1916] flex flex-col gap-2.5">
+      <div className="px-3.5 md:px-4 py-3 bg-[var(--bg-panel)] border-b border-[var(--border-strong)] flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <div className="inline-flex border border-[#1E1916] rounded-[2px] overflow-hidden bg-[#F2ECE0]">
+            <div className="inline-flex border border-[var(--border-strong)] rounded-[2px] overflow-hidden bg-[var(--bg-paper)]">
               <button
                 type="button"
                 onClick={() => onChangeSubView('schedule')}
                 className={`px-2.5 py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] cursor-pointer transition-colors duration-[120ms] ${
                   subView === 'schedule'
-                    ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
-                    : 'bg-[#F2ECE0] text-[#1E1916] hover:bg-[#EAE2D3]'
+                    ? 'bg-[var(--ink-primary)] text-[var(--ink-inverted)] font-semibold'
+                    : 'bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-panel)]'
                 }`}
               >
                 Schedule ({filteredDays.length})
@@ -125,10 +125,10 @@ export function RoadmapView({
               <button
                 type="button"
                 onClick={() => onChangeSubView('all_videos')}
-                className={`px-2.5 py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] border-l border-[#1E1916] cursor-pointer transition-colors duration-[120ms] ${
+                className={`px-2.5 py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] border-l border-[var(--border-strong)] cursor-pointer transition-colors duration-[120ms] ${
                   subView === 'all_videos'
-                    ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
-                    : 'bg-[#F2ECE0] text-[#1E1916] hover:bg-[#EAE2D3]'
+                    ? 'bg-[var(--ink-primary)] text-[var(--ink-inverted)] font-semibold'
+                    : 'bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-panel)]'
                 }`}
               >
                 All Videos ({curriculum.totalVideos})
@@ -150,8 +150,8 @@ export function RoadmapView({
                   onClick={() => onChangePhaseFilter(f.id)}
                   className={`px-2 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] border rounded-[2px] cursor-pointer whitespace-nowrap shrink-0 transition-colors duration-[120ms] ${
                     phaseFilter === f.id
-                      ? 'border-[#1E1916] bg-[#1E1916] text-[#F2ECE0]'
-                      : 'border-[#C2B59F] bg-[#F2ECE0] text-[#1E1916] hover:border-[#1E1916]'
+                      ? 'border-[var(--border-strong)] bg-[var(--ink-primary)] text-[var(--ink-inverted)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   {f.label}
@@ -166,33 +166,33 @@ export function RoadmapView({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter topic, video #, or LC#..."
             aria-label="Filter roadmap"
-            className="px-2.5 py-1.5 md:py-1 text-[11px] font-mono-tech bg-[#F2ECE0] border border-[#1E1916] rounded-[2px] text-[#1E1916] placeholder:text-[#66594E] w-full sm:w-60 focus:outline-none"
+            className="px-2.5 py-1.5 md:py-1 text-[11px] font-mono-tech bg-[var(--bg-paper)] border border-[var(--border-strong)] rounded-[2px] text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] w-full sm:w-60 focus:outline-none"
           />
         </div>
 
         {/* Bulk Catch-Up Bar when viewing All Videos (#001-#230) */}
         {subView === 'all_videos' && (
-          <div className="pt-2 border-t border-[#C2B59F] flex flex-col gap-2 font-mono-tech text-[11px]">
+          <div className="pt-2 border-t border-[var(--border-hairline)] flex flex-col gap-2 font-mono-tech text-[11px]">
             <div className="flex items-center justify-between gap-2 md:hidden">
               <button
                 type="button"
                 onClick={() => setBulkOpenMobile((v) => !v)}
-                className="px-2 py-1 text-[10px] uppercase tracking-[0.06em] border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] rounded-[2px] cursor-pointer"
+                className="px-2 py-1 text-[10px] uppercase tracking-[0.06em] border border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)] rounded-[2px] cursor-pointer"
               >
                 {bulkOpenMobile ? 'Hide Bulk Catch-Up ▴' : 'Bulk Mark Watched (#1–#N) ▾'}
               </button>
-              <div className="inline-flex border border-[#C2B59F] rounded-[2px] overflow-hidden bg-[#F2ECE0]">
+              <div className="inline-flex border border-[var(--border-hairline)] rounded-[2px] overflow-hidden bg-[var(--bg-paper)]">
                 {(['all', 'unwatched', 'watched'] as const).map((wf, idx) => (
                   <button
                     key={wf}
                     type="button"
                     onClick={() => setWatchFilter(wf)}
                     className={`px-2 py-1 text-[10px] uppercase cursor-pointer ${
-                      idx > 0 ? 'border-l border-[#C2B59F]' : ''
+                      idx > 0 ? 'border-l border-[var(--border-hairline)]' : ''
                     } ${
                       watchFilter === wf
-                        ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
-                        : 'text-[#1E1916]'
+                        ? 'bg-[var(--ink-primary)] text-[var(--ink-inverted)] font-semibold'
+                        : 'text-[var(--ink-primary)]'
                     }`}
                   >
                     {wf}
@@ -207,10 +207,10 @@ export function RoadmapView({
               } flex-wrap items-center justify-between gap-2.5`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] uppercase tracking-[0.08em] text-[#66594E]">
+                <span className="text-[10px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
                   WATCHED EARLIER:
                 </span>
-                <label className="inline-flex items-center gap-1.5 text-[#1E1916]">
+                <label className="inline-flex items-center gap-1.5 text-[var(--ink-primary)]">
                   <span>#001 to #</span>
                   <input
                     type="number"
@@ -218,37 +218,37 @@ export function RoadmapView({
                     max={curriculum.totalVideos}
                     value={catchUpUpTo}
                     onChange={(e) => setCatchUpUpTo(e.target.value)}
-                    className="w-16 px-1.5 py-0.5 text-[11px] bg-[#F2ECE0] border border-[#1E1916] rounded-[2px] text-[#1E1916]"
+                    className="w-16 px-1.5 py-0.5 text-[11px] bg-[var(--bg-paper)] border border-[var(--border-strong)] rounded-[2px] text-[var(--ink-primary)]"
                   />
                 </label>
                 <button
                   type="button"
                   onClick={handleBulkMarkUpTo}
-                  className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[#1E1916] bg-[#1E1916] text-[#F2ECE0] rounded-[2px] cursor-pointer hover:bg-[#271F1B]"
+                  className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[var(--border-strong)] bg-[var(--ink-primary)] text-[var(--ink-inverted)] rounded-[2px] cursor-pointer hover:opacity-90"
                 >
                   Mark Watched
                 </button>
                 <button
                   type="button"
                   onClick={handleMarkWarmupDone}
-                  className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] rounded-[2px] cursor-pointer hover:bg-[#EAE2D3]"
+                  className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)] rounded-[2px] cursor-pointer hover:bg-[var(--bg-panel)]"
                 >
                   Mark Warm-Up Days 1–3 Done
                 </button>
               </div>
 
-              <div className="hidden md:inline-flex border border-[#C2B59F] rounded-[2px] overflow-hidden bg-[#F2ECE0]">
+              <div className="hidden md:inline-flex border border-[var(--border-hairline)] rounded-[2px] overflow-hidden bg-[var(--bg-paper)]">
                 {(['all', 'unwatched', 'watched'] as const).map((wf, idx) => (
                   <button
                     key={wf}
                     type="button"
                     onClick={() => setWatchFilter(wf)}
                     className={`px-2 py-0.5 text-[10px] uppercase cursor-pointer ${
-                      idx > 0 ? 'border-l border-[#C2B59F]' : ''
+                      idx > 0 ? 'border-l border-[var(--border-hairline)]' : ''
                     } ${
                       watchFilter === wf
-                        ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
-                        : 'text-[#1E1916] hover:bg-[#EAE2D3]'
+                        ? 'bg-[var(--ink-primary)] text-[var(--ink-inverted)] font-semibold'
+                        : 'text-[var(--ink-primary)] hover:bg-[var(--bg-panel)]'
                     }`}
                   >
                     {wf}
@@ -275,13 +275,13 @@ export function RoadmapView({
               />
             ))
           ) : (
-            <div className="p-5 font-mono-tech text-[12px] text-[#7A6C61]">
+            <div className="p-5 font-mono-tech text-[12px] text-[var(--ink-secondary)]">
               No videos match the active filter.
             </div>
           )}
         </div>
       ) : (
-        <div className="divide-y divide-[#C8BFAF]">
+        <div className="divide-y divide-[var(--border-hairline)]">
           {filteredDays.map((day) => {
             const isOpen =
               Boolean(expandedDays[day.planIndex]) ||
@@ -293,44 +293,44 @@ export function RoadmapView({
             const totalCount = day.trackableIds.length;
 
             return (
-              <div key={day.planIndex} className="bg-[#F4F1EA]">
+              <div key={day.planIndex} className="bg-[var(--bg-paper)]">
                 <button
                   type="button"
                   onClick={() => toggleExpand(day.planIndex)}
                   className={`w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer transition-colors duration-[120ms] ${
                     day.isToday
-                      ? 'bg-[#3D2F29] text-[#F4F1EA]'
+                      ? 'bg-[var(--bg-espresso)] text-[var(--ink-espresso-text)]'
                       : day.isComplete
-                      ? 'bg-[#ECE7DC]/70 text-[#332722]'
-                      : 'bg-[#F4F1EA] text-[#332722] hover:bg-[#ECE7DC]/40'
+                      ? 'bg-[var(--bg-done)] text-[var(--ink-primary)]'
+                      : 'bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--bg-hover)]'
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2.5 font-mono-tech text-[11px]">
                     <span
                       className={`px-1.5 py-0.5 text-[10px] font-bold rounded-[2px] border ${
                         day.isToday
-                          ? 'border-[#F2ECE0] bg-[#C85A32] text-[#F2ECE0]'
-                          : 'border-[#1E1916] bg-[#F2ECE0] text-[#1E1916]'
+                          ? 'border-[var(--border-strong)] bg-[var(--accent-terracotta)] text-[#F2ECE0]'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)]'
                       }`}
                     >
                       {day.isToday
                         ? 'TODAY'
                         : `D${String(day.planIndex).padStart(2, '0')}`}
                     </span>
-                    <span className={day.isToday ? 'text-[#CFC4AF]' : 'text-[#66594E]'}>
+                    <span className={day.isToday ? 'text-[var(--ink-espresso-muted)]' : 'text-[var(--ink-secondary)]'}>
                       {formatShortDate(day.date)}
                     </span>
                     <span className="font-heading font-semibold text-[13px]">
                       {day.title}
                     </span>
                     {day.dayType === 'oop' && (
-                      <span className="px-1.5 py-0.5 text-[9px] uppercase tracking-[0.08em] bg-[#C85A32] text-[#F2ECE0] rounded-[2px]">
+                      <span className="px-1.5 py-0.5 text-[9px] uppercase tracking-[0.08em] bg-[var(--accent-terracotta)] text-[#F2ECE0] rounded-[2px]">
                         OOP PIT STOP
                       </span>
                     )}
                     {(day.dayType === 'revision_needs' ||
                       day.dayType === 'revision_spaced') && (
-                      <span className="px-1.5 py-0.5 text-[9px] uppercase tracking-[0.08em] border border-[#2B6E6E] text-[#2B6E6E] bg-[#F2ECE0] rounded-[2px]">
+                      <span className="px-1.5 py-0.5 text-[9px] uppercase tracking-[0.08em] border border-[var(--accent-teal)] text-[var(--accent-teal)] bg-[var(--bg-paper)] rounded-[2px]">
                         REVISION
                       </span>
                     )}
@@ -345,7 +345,7 @@ export function RoadmapView({
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-[#C8BFAF] bg-[#F4F1EA]">
+                  <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-paper)]">
                     {day.dayType === 'learn' &&
                       day.videos.map((v) => (
                         <TaskRow
@@ -361,7 +361,7 @@ export function RoadmapView({
                     {day.dayType === 'warmup' && day.customDay && (
                       <div className="px-4 py-2.5 flex flex-col gap-2">
                         {day.customDay.video && (
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#C8BFAF]">
+                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--border-hairline)]">
                             <div className="flex items-center gap-2.5">
                               <input
                                 type="checkbox"
@@ -376,12 +376,12 @@ export function RoadmapView({
                                 href={day.customDay.video.youtubeUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="font-mono-tech text-[12px] underline text-[#332722]"
+                                className="font-mono-tech text-[12px] underline text-[var(--ink-primary)]"
                               >
                                 {day.customDay.video.title} ↗
                               </a>
                             </div>
-                            <span className="font-mono-tech text-[10px] text-[#7A6C61]">
+                            <span className="font-mono-tech text-[10px] text-[var(--ink-secondary)]">
                               {day.customDay.video.durationFormatted}
                             </span>
                           </div>
@@ -399,15 +399,15 @@ export function RoadmapView({
                               className="draft-checkbox mt-0.5"
                             />
                             <div className="flex flex-wrap items-center gap-2">
-                              <span>
+                              <span className="text-[var(--ink-primary)]">
                                 <strong>{d.title}:</strong>{' '}
-                                <span className="text-[#7A6C61]">{d.description}</span>
+                                <span className="text-[var(--ink-secondary)]">{d.description}</span>
                               </span>
                               <a
                                 href={d.youtubeUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-1.5 py-0.5 text-[10px] border border-[#C8BFAF] bg-[#ECE7DC] text-[#332722] hover:border-[#332722] rounded-[2px]"
+                                className="px-1.5 py-0.5 text-[10px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] rounded-[2px]"
                               >
                                 YT ↗
                               </a>
@@ -415,7 +415,7 @@ export function RoadmapView({
                                 href={d.leetcodeUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-1.5 py-0.5 text-[10px] border border-[#332722] bg-[#F4F1EA] text-[#332722] hover:bg-[#332722] hover:text-[#F4F1EA] rounded-[2px]"
+                                className="px-1.5 py-0.5 text-[10px] border border-[var(--accent-teal)] bg-[var(--bg-paper)] text-[var(--accent-teal)] hover:bg-[var(--accent-teal)] hover:text-[var(--ink-inverted)] rounded-[2px]"
                               >
                                 {d.questionTitle} ↗
                               </a>
@@ -427,7 +427,7 @@ export function RoadmapView({
 
                     {day.dayType === 'oop' && day.oopPitStop && (
                       <div className="px-4 py-2.5 flex flex-col gap-2 font-mono-tech text-[11px]">
-                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#C8BFAF]">
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--border-hairline)]">
                           <div className="flex items-center gap-2.5">
                             <input
                               type="checkbox"
@@ -442,12 +442,12 @@ export function RoadmapView({
                               href={day.oopPitStop.video.youtubeUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="underline text-[#332722]"
+                              className="underline text-[var(--ink-primary)]"
                             >
                               {day.oopPitStop.video.title} ↗
                             </a>
                           </div>
-                          <span className="text-[10px] text-[#7A6C61]">
+                          <span className="text-[10px] text-[var(--ink-secondary)]">
                             {day.oopPitStop.video.durationFormatted}
                           </span>
                         </div>
@@ -461,15 +461,15 @@ export function RoadmapView({
                               className="draft-checkbox mt-0.5"
                             />
                             <div className="flex flex-wrap items-center gap-2">
-                              <span>
+                              <span className="text-[var(--ink-primary)]">
                                 <strong>{c.title}:</strong>{' '}
-                                <span className="text-[#7A6C61]">{c.description}</span>
+                                <span className="text-[var(--ink-secondary)]">{c.description}</span>
                               </span>
                               <a
                                 href={c.youtubeUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-1.5 py-0.5 text-[10px] border border-[#C8BFAF] bg-[#ECE7DC] text-[#332722] hover:border-[#332722] rounded-[2px]"
+                                className="px-1.5 py-0.5 text-[10px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] rounded-[2px]"
                               >
                                 YT ↗
                               </a>
@@ -477,7 +477,7 @@ export function RoadmapView({
                                 href={c.leetcodeUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-1.5 py-0.5 text-[10px] border border-[#332722] bg-[#F4F1EA] text-[#332722] hover:bg-[#332722] hover:text-[#F4F1EA] rounded-[2px]"
+                                className="px-1.5 py-0.5 text-[10px] border border-[var(--accent-teal)] bg-[var(--bg-paper)] text-[var(--accent-teal)] hover:bg-[var(--accent-teal)] hover:text-[var(--ink-inverted)] rounded-[2px]"
                               >
                                 {c.questionTitle} ↗
                               </a>
@@ -509,7 +509,7 @@ export function RoadmapView({
                             );
                           })
                         ) : (
-                          <div className="px-4 py-2.5 font-mono-tech text-[11px] text-[#7A6C61]">
+                          <div className="px-4 py-2.5 font-mono-tech text-[11px] text-[var(--ink-secondary)]">
                             {day.subtitle}
                           </div>
                         )}
