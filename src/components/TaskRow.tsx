@@ -66,7 +66,7 @@ export function TaskRow({
             href={video.youtubeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono-tech text-[10px] px-1.5 py-0.5 border border-[#C2B59F] bg-[#EAE2D3] text-[#1E1916] hover:border-[#C85A32] hover:text-[#C85A32] rounded-[2px] transition-colors duration-[120ms]"
+            className="hidden sm:inline-block font-mono-tech text-[10px] px-1.5 py-0.5 border border-[#C2B59F] bg-[#EAE2D3] text-[#1E1916] hover:border-[#C85A32] hover:text-[#C85A32] rounded-[2px] transition-colors duration-[120ms]"
           >
             YT {video.durationFormatted} ↗
           </a>
@@ -135,11 +135,11 @@ export function TaskRow({
 
       {/* Solved Alone / Revise Toggle */}
       {!compact && video.kind === 'problem' && (
-        <div className="flex items-center md:justify-end">
+        <div className="flex items-center md:justify-end pt-0.5 md:pt-0">
           <button
             type="button"
             onClick={onToggleRevision}
-            className={`px-2.5 py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] border rounded-[2px] transition-colors duration-[140ms] cursor-pointer whitespace-nowrap font-semibold ${
+            className={`px-2.5 py-1.5 md:py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] border rounded-[2px] transition-colors duration-[140ms] cursor-pointer whitespace-nowrap font-semibold ${
               needsRevision
                 ? 'border-[#1E1916] bg-[#C85A32] text-[#F2ECE0]'
                 : 'border-[#C9821E] bg-[#F2ECE0] text-[#C9821E] hover:bg-[#C9821E] hover:text-[#F2ECE0]'
