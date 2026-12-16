@@ -228,3 +228,135 @@ export function App() {
       <div className="min-h-screen blueprint-grid flex items-center justify-center font-mono-tech text-[12px] text-[#332722]">
         INITIALIZING DRAFTING SHEET...
       </div>
+    );
+  }
+
+  if (isSupabaseEnabled && !session) {
+    return <AuthScreen />;
+  }
+
+  return (
+    <div className="min-h-screen blueprint-grid flex flex-col">
+      <TopBar
+        activePhase={phaseFilter}
+        onSelectPhase={handleSelectPhaseFromTopBar}
+        activeView={activeView}
+        onSelectView={handleSelectView}
+        todayHeaderLabel={schedule.todayHeaderLabel}
+        totalXp={expedition.totalXp}
+        sfxEnabled={sfxEnabled}
+        onToggleSfx={toggleSfx}
+        canInstall={canInstall}
+        onInstall={promptInstall}
+        onOpenBackup={() => setBackupOpen(true)}
+        syncStatus={syncStatus}
+        isSignedIn={Boolean(session)}
+        isSupabaseEnabled={isSupabaseEnabled}
+        onSignOut={signOut}
+      />
+
+      <main className="flex-1 w-full max-w-[1480px] mx-auto px-4 md:px-6 pt-4 md:py-5 pb-24 md:pb-5">
+        <div className="grid grid-cols-1 lg:grid-cols-[72fr_28fr] gap-4 md:gap-5 items-start">
+          {/* Main Left Canvas (~72% desktop, full width mobile) */}
+          <div className="flex flex-col gap-4 min-w-0">
+            <div className={mobileTab === 'ascent' ? 'block' : 'hidden md:block'}>
+              <MountainBlueprint
+                elevationPercent={schedule.elevationPercent}
+                completedVideos={schedule.completedVideoCount}
+                totalVideos={schedule.totalVideoCount}
+                completedUnits={schedule.completedTotalUnits}
+                totalUnits={schedule.totalAscentUnits}
+                activeMilestone={activeMilestone}
+                expedition={expedition}
+                expeditionLog={expeditionLog}
+              />
+            </div>
+
+            {activeView === 'today' && (
+              <div className={mobileTab === 'ascent' ? 'hidden md:block' : 'block'}>
+                <TodayView
+                  schedule={schedule}
+                  progress={progress}
+                  isTodayGoalLocked={isTodayGoalLocked}
+                  lastStamp={lastStamp}
+                  pushedBonusItems={pushedBonusItems}
+                  nextBonusCandidate={nextBonusCandidate}
+                  onPullNextBonusTask={handlePullNextBonusTask}
+                  onToggleComplete={toggleComplete}
+                  onToggleRevision={toggleRevision}
+                  onToggleSkipToday={toggleSkipToday}
+                  onOpenEarlierChecklist={handleOpenEarlierChecklist}
+                />
+              </div>
+            )}
+
+            {activeView === 'roadmap' && (
+              <div className={mobileTab === 'ascent' ? 'hidden md:block' : 'block'}>
+                <RoadmapView
+                  curriculum={curriculum}
+                  schedule={schedule}
+                  progress={progress}
+                  phaseFilter={phaseFilter}
+                  onChangePhaseFilter={setPhaseFilter}
+                  subView={roadmapSubView}
+                  onChangeSubView={setRoadmapSubView}
+                  onToggleComplete={toggleComplete}
+                  onMarkManyComplete={markManyComplete}
+                  onToggleRevision={toggleRevision}
+                />
+              </div>
+            )}
+
+            {activeView === 'revision' && (
+              <div className={mobileTab === 'ascent' ? 'hidden md:block' : 'block'}>
+                <RevisionView
+                  curriculum={curriculum}
+                  schedule={schedule}
+                  progress={progress}
+                  comebackCount={expedition.comebackCount}
+                  onToggleComplete={toggleComplete}
+                  onToggleRevision={toggleRevision}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Right Technical Spec Sidebar (~28% desktop, Ascent tab on mobile) */}
+          <div
+            className={`${
+              mobileTab === 'ascent' ? 'block' : 'hidden md:block'
+            } lg:sticky lg:top-4`}
+          >
+            <SpecSidebar
+              schedule={schedule}
+              expedition={expedition}
+              isTodayGoalLocked={isTodayGoalLocked}
+              activeView={activeView}
+              onSelectView={handleSelectView}
+              dailyLoad={progress.daily_load}
+              onChangeDailyLoad={setDailyLoad}
+              onToggleSkipToday={toggleSkipToday}
+            />
+          </div>
+        </div>
+      </main>
+
+      <MobileBottomNav
+        activeTab={mobileTab}
+        onSelectTab={handleSelectMobileTab}
+        elevationPercent={schedule.elevationPercent}
+        revisionCount={progress.revision_ids.length}
+      />
+
+      {backupOpen && (
+        <JsonBackupModal
+          progress={progress}
+          onImport={importProgress}
+          onClose={() => setBackupOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;
