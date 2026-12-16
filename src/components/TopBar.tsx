@@ -70,7 +70,7 @@ export function TopBar({
           </button>
 
           <div
-            className="inline-flex border border-[#1E1916] rounded-[3px] overflow-hidden bg-[#F2ECE0]"
+            className="hidden md:inline-flex border border-[#1E1916] rounded-[3px] overflow-hidden bg-[#F2ECE0]"
             role="group"
             aria-label="Curriculum Phases"
           >
@@ -129,7 +129,7 @@ export function TopBar({
             <button
               type="button"
               onClick={onOpenBackup}
-              className="px-2 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] rounded-[2px] border border-[#C2B59F] bg-[#F2ECE0] text-[#1E1916] hover:border-[#1E1916] transition-colors duration-[120ms] cursor-pointer"
+              className="hidden md:inline-flex px-2 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] rounded-[2px] border border-[#C2B59F] bg-[#F2ECE0] text-[#1E1916] hover:border-[#1E1916] transition-colors duration-[120ms] cursor-pointer"
             >
               JSON
             </button>
@@ -140,7 +140,7 @@ export function TopBar({
                 onClick={onInstall}
                 className="px-2 py-0.5 text-[10px] font-mono-tech font-bold uppercase tracking-[0.05em] rounded-[2px] border border-[#1E1916] bg-[#C85A32] text-[#F2ECE0] hover:bg-[#1E1916] transition-colors duration-[120ms] cursor-pointer"
               >
-                Install App
+                Install
               </button>
             )}
             {/* Live IST Date & Day Pill */}
@@ -163,7 +163,7 @@ export function TopBar({
               onClick={onToggleSfx}
               aria-pressed={sfxEnabled}
               title="Toggle mechanical drafting sound effects"
-              className={`px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.06em] rounded-[2px] border transition-colors duration-[120ms] cursor-pointer ${
+              className={`hidden md:inline-flex px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.06em] rounded-[2px] border transition-colors duration-[120ms] cursor-pointer ${
                 sfxEnabled
                   ? 'border-[#1E1916] bg-[#1E1916] text-[#F2ECE0]'
                   : 'border-[#C2B59F] bg-[#F2ECE0] text-[#66594E] hover:border-[#1E1916]'
@@ -203,7 +203,7 @@ export function TopBar({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="px-2.5 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] rounded-[2px] border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] hover:bg-[#1E1916] hover:text-[#F2ECE0] transition-colors duration-[120ms] cursor-pointer"
+                className="hidden md:inline-flex px-2.5 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] rounded-[2px] border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] hover:bg-[#1E1916] hover:text-[#F2ECE0] transition-colors duration-[120ms] cursor-pointer"
               >
                 Sign Out
               </button>
