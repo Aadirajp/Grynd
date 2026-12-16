@@ -26,7 +26,7 @@ export function MobileBottomNav({
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#EAE2D3] border-t border-[#1E1916]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--bg-panel)] border-t border-[var(--border-strong)]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label="Mobile Navigation"
     >
@@ -39,11 +39,11 @@ export function MobileBottomNav({
               type="button"
               onClick={() => onSelectTab(tab.id)}
               className={`py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 font-mono-tech transition-colors duration-[120ms] cursor-pointer ${
-                idx > 0 ? 'border-l border-[#1E1916]' : ''
+                idx > 0 ? 'border-l border-[var(--border-strong)]' : ''
               } ${
                 active
-                  ? 'bg-[#1E1916] text-[#F2ECE0] font-bold'
-                  : 'bg-[#EAE2D3] text-[#1E1916] active:bg-[#DFD6C5]'
+                  ? 'bg-[var(--ink-primary)] text-[var(--ink-inverted)] font-bold'
+                  : 'bg-[var(--bg-panel)] text-[var(--ink-primary)] active:bg-[var(--bg-hover)]'
               }`}
             >
               <span className="text-[11px] uppercase tracking-[0.06em] leading-none">
@@ -52,7 +52,7 @@ export function MobileBottomNav({
               {tab.meta && (
                 <span
                   className={`text-[9px] leading-none ${
-                    active ? 'text-[#C85A32]' : 'text-[#2B6E6E] font-semibold'
+                    active ? 'text-[var(--accent-terracotta)]' : 'text-[var(--accent-teal)] font-semibold'
                   }`}
                 >
                   {tab.meta}
