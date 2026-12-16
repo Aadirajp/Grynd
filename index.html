@@ -12,6 +12,19 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="GRYND" />
     <title>GRYND — Python DSA Ascent Sheet</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('grynd_theme');
+          var theme = t === 'noir' ? 'noir' : 'paper';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'noir' ? '#121110' : '#F2ECE0');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
