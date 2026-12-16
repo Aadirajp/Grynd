@@ -11,6 +11,7 @@ import { buildSchedule, getNextBonusCandidate, type BonusCandidate } from './lib
 import { computeExpeditionSummary } from './lib/gamification';
 import { useGryndStore } from './hooks/useGryndStore';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
+import { useTheme } from './hooks/useTheme';
 import { TopBar } from './components/TopBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MountainBlueprint } from './components/MountainBlueprint';
@@ -52,6 +53,7 @@ export function App() {
   } = useGryndStore();
 
   const { canInstall, promptInstall } = useInstallPrompt();
+  const { theme, setTheme } = useTheme();
 
   const [activeView, setActiveView] = useState<ViewMode>('today');
   const [mobileTab, setMobileTab] = useState<MobileTab>('today');
@@ -225,7 +227,7 @@ export function App() {
 
   if (isSupabaseEnabled && authLoading) {
     return (
-      <div className="min-h-screen blueprint-grid flex items-center justify-center font-mono-tech text-[12px] text-[#332722]">
+      <div className="min-h-screen blueprint-grid flex items-center justify-center font-mono-tech text-[12px] text-[var(--ink-primary)]">
         INITIALIZING DRAFTING SHEET...
       </div>
     );
@@ -246,6 +248,8 @@ export function App() {
         totalXp={expedition.totalXp}
         sfxEnabled={sfxEnabled}
         onToggleSfx={toggleSfx}
+        theme={theme}
+        onChangeTheme={setTheme}
         canInstall={canInstall}
         onInstall={promptInstall}
         onOpenBackup={() => setBackupOpen(true)}
@@ -269,6 +273,7 @@ export function App() {
                 activeMilestone={activeMilestone}
                 expedition={expedition}
                 expeditionLog={expeditionLog}
+                theme={theme}
               />
             </div>
 
@@ -338,6 +343,8 @@ export function App() {
               onToggleSkipToday={toggleSkipToday}
               sfxEnabled={sfxEnabled}
               onToggleSfx={toggleSfx}
+              theme={theme}
+              onChangeTheme={setTheme}
               onOpenBackup={() => setBackupOpen(true)}
               isSignedIn={Boolean(session)}
               isSupabaseEnabled={isSupabaseEnabled}
