@@ -43,14 +43,14 @@ export function AuthScreen() {
 
   return (
     <div className="min-h-screen blueprint-grid flex items-center justify-center p-4">
-      <div className="w-full max-w-[420px] border border-[#332722] rounded-[3px] bg-[#F4F1EA]">
+      <div className="w-full max-w-[420px] border border-[var(--border-strong)] rounded-[3px] bg-[var(--bg-paper)]">
         {/* Header Block */}
-        <div className="bg-[#3D2F29] text-[#F4F1EA] p-5 border-b border-[#332722] flex items-center justify-between">
+        <div className="bg-[var(--bg-espresso)] text-[var(--ink-espresso-text)] p-5 border-b border-[var(--border-strong)] flex items-center justify-between">
           <div>
             <div className="font-wordmark text-[26px] tracking-[-0.04em] leading-none">
               GRYND
             </div>
-            <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#D5CEC0] mt-1">
+            <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--ink-espresso-muted)] mt-1">
               MULTI-DEVICE DSA CLOUD SYNC
             </div>
           </div>
@@ -64,7 +64,7 @@ export function AuthScreen() {
         </div>
 
         {/* Mode Switch */}
-        <div className="grid grid-cols-2 border-b border-[#332722] font-mono-tech text-[11px]">
+        <div className="grid grid-cols-2 border-b border-[var(--border-strong)] font-mono-tech text-[11px]">
           <button
             type="button"
             onClick={() => {
@@ -74,8 +74,8 @@ export function AuthScreen() {
             }}
             className={`py-2 uppercase tracking-[0.08em] cursor-pointer transition-colors duration-[120ms] ${
               mode === 'login'
-                ? 'bg-[#332722] text-[#F4F1EA] font-semibold'
-                : 'bg-[#ECE7DC] text-[#332722]'
+                ? 'bg-[var(--ink-primary)] text-[var(--ink-inverted)] font-semibold'
+                : 'bg-[var(--bg-panel)] text-[var(--ink-primary)]'
             }`}
           >
             Sign In
@@ -87,10 +87,10 @@ export function AuthScreen() {
               setError(null);
               setMessage(null);
             }}
-            className={`py-2 uppercase tracking-[0.08em] border-l border-[#332722] cursor-pointer transition-colors duration-[120ms] ${
+            className={`py-2 uppercase tracking-[0.08em] border-l border-[var(--border-strong)] cursor-pointer transition-colors duration-[120ms] ${
               mode === 'signup'
-                ? 'bg-[#332722] text-[#F4F1EA] font-semibold'
-                : 'bg-[#ECE7DC] text-[#332722]'
+                ? 'bg-[var(--ink-primary)] text-[var(--ink-inverted)] font-semibold'
+                : 'bg-[var(--bg-panel)] text-[var(--ink-primary)]'
             }`}
           >
             Create Account
@@ -100,7 +100,7 @@ export function AuthScreen() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-3.5 font-mono-tech">
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-[0.1em] text-[#7A6C61]">
+            <span className="text-[10px] uppercase tracking-[0.1em] text-[var(--ink-secondary)]">
               EMAIL ADDRESS
             </span>
             <input
@@ -109,12 +109,12 @@ export function AuthScreen() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="climber@domain.com"
-              className="px-3 py-2 text-[12px] bg-[#F4F1EA] border border-[#332722] rounded-[2px] text-[#332722] focus:outline-none"
+              className="px-3 py-2 text-[12px] bg-[var(--bg-paper)] border border-[var(--border-strong)] rounded-[2px] text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:outline-none"
             />
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-[0.1em] text-[#7A6C61]">
+            <span className="text-[10px] uppercase tracking-[0.1em] text-[var(--ink-secondary)]">
               PASSWORD
             </span>
             <input
@@ -124,18 +124,18 @@ export function AuthScreen() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="px-3 py-2 text-[12px] bg-[#F4F1EA] border border-[#332722] rounded-[2px] text-[#332722] focus:outline-none"
+              className="px-3 py-2 text-[12px] bg-[var(--bg-paper)] border border-[var(--border-strong)] rounded-[2px] text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:outline-none"
             />
           </label>
 
           {error && (
-            <div className="p-2.5 border border-[#8C6239] bg-[#ECE7DC] text-[11px] text-[#332722] rounded-[2px]">
+            <div className="p-2.5 border border-[var(--accent-terracotta)] bg-[var(--bg-panel)] text-[11px] text-[var(--ink-primary)] rounded-[2px]">
               ERROR: {error}
             </div>
           )}
 
           {message && (
-            <div className="p-2.5 border border-[#332722] bg-[#ECE7DC] text-[11px] text-[#332722] rounded-[2px]">
+            <div className="p-2.5 border border-[var(--border-strong)] bg-[var(--bg-panel)] text-[11px] text-[var(--ink-primary)] rounded-[2px]">
               {message}
             </div>
           )}
@@ -143,7 +143,7 @@ export function AuthScreen() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-1 py-2.5 px-4 bg-[#332722] text-[#F4F1EA] text-[12px] font-semibold uppercase tracking-[0.08em] rounded-[3px] hover:bg-[#3D2F29] transition-colors duration-[120ms] cursor-pointer disabled:opacity-60"
+            className="mt-1 py-2.5 px-4 bg-[var(--ink-primary)] text-[var(--ink-inverted)] text-[12px] font-semibold uppercase tracking-[0.08em] rounded-[3px] hover:opacity-90 transition-colors duration-[120ms] cursor-pointer disabled:opacity-60"
           >
             {loading
               ? 'AUTHENTICATING...'
