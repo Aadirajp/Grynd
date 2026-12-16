@@ -36,3 +36,60 @@
 
 - **Interactive Mountain Ascent Profile (`DSA ASCENT PROFILE`):**
   - Pen-and-ink SVG ridge diagram with datum lines, registration crosshairs, slope angle readout, and 9 checkpoint seals (`WARMUP` → `ARRAYS` → `STRINGS` → `HASHING` → `RECURSION` → `LINKED LISTS` → `TREES` → `GRAPHS` → `SUMMIT`).
+  - Dynamic line-art climber that advances up the slope and scales into sharper foreground detail as elevation rises.
+- **Tactile Expedition Mechanics:**
+  - **XP & Mastery:** `+25 XP` per completed unit, `+50 XP` Solo Mastery (`Solved Alone`), `+15 XP` initial credit when staged for `Revise`, and **`+35 XP` (`REVISED & LOCKED`)** Comeback bonus when cleared later from the Revision Queue.
+  - **Daily Goal Locked & Bonus Ascent:** Completing all daily tasks triggers a `DAILY GOAL LOCKED // STREAK +1` stamp and unlocks an optional `+100 XP` Bonus Ascent video.
+  - **Optional Mechanical SFX:** Synthesized Web Audio drafting clicks and checkpoint chimes with a `SFX: ON/OFF` toggle in the top bar.
+- **Live IST (`Asia/Kolkata`) Scheduling & Auto-Shift:**
+  - Resolves "Today" in IST (`THU, DEC 17, 2026 // DAY 1 OF ASCENT`) and automatically rolls over on window focus, visibility change, and 12:00 AM IST midnight.
+  - Uncompleted past days and manual **`Skip Today (+1 Day)`** clicks automatically shift remaining work forward without piling missed tasks onto tomorrow.
+- **Watched-Earlier Catch-Up (`Roadmap → All Videos`):**
+  - View all 230 videos in one filterable checklist (`All` / `Unwatched` / `Watched`), bulk-mark `#001–#N` or Warm-Up Days 1–3, and immediately compress `EST. FINISH` to reflect only remaining work.
+- **100% Verified External Links:**
+  - Every playlist video, Warm-Up drill, and OOP Pit Stop item includes real clickable `youtubeUrl` and `leetcodeUrl` / verified GeeksforGeeks links opening in a new tab (`target="_blank" rel="noopener noreferrer"`).
+
+---
+
+## Adaptive 5+2 Schedule Architecture
+
+```mermaid
+flowchart LR
+    D13["Days 1–3<br/>Warm-Up & Sheryians Collections"] --> L["Days 1–5 of Week<br/>Daily Load: 2, 3, or 4 Videos"]
+    L -->|Before Video #055| OOP["1-Day OOP Pit Stop<br/>Classes, __init__, self"]
+    OOP --> L
+    L --> R1["Day 6: Revision I<br/>Needs Revision Queue"]
+    R1 --> R2["Day 7: Revision II<br/>Spaced Repetition (2–3 Wks Back)"]
+    R2 --> L
+```
+
+---
+
+## Curriculum Coverage
+
+Pre-built into [`src/data/curriculum.json`](src/data/curriculum.json) (`73h 44m` total video runtime across **247** total ascent units):
+
+| Track / Phase | Scope | Verified Links |
+| :--- | :--- | :--- |
+| **Warm-Up Days 1–3** | Loops, Functions, Lists, Strings, Tuples, Sets & Dictionaries (Sheryians AI School + 13 drills) | Timestamped YouTube + LeetCode drills |
+| **`S` Basics** | Complexity, Math Digits, Hashing, Recursion Basics, Sorting, Foundational Arrays (`#001–#030`) | YouTube + LeetCode / GFG + Concept |
+| **`M` DSA Foundations** | Arrays, Binary Search, **OOP Pit Stop**, Linked Lists, Bit Manipulation, Backtracking, Stacks/Queues, Sliding Window, Greedy, Binary Trees (`#031–#122`) | YouTube + LeetCode / GFG + Concept |
+| **`L` Advanced Climb** | Graphs (BFS/DFS, Topo, Shortest Path, MST, DSU), BST, Heaps, Dynamic Programming, Strings, Tries (`#123–#230`) | YouTube + LeetCode / GFG + Concept |
+
+> **Link Breakdown (230 Core Videos):** `112` direct LeetCode problems · `60` GeeksforGeeks practice problems (paired with LeetCode equivalents) · `58` Concept lectures (paired with foundational LeetCode practice links).
+
+---
+
+## Quick Start
+
+```bash
+git clone https://github.com/Aadirajp/Grynd.git
+cd Grynd
+npm install
+npm run dev
+```
+
+Without Supabase keys configured, GRYND runs seamlessly in `LOCAL` mode using `localStorage` and supports manual **`Export / Import JSON`** (`grynd-progress.json`).
+
+### Tests & Production Build
+
