@@ -336,6 +336,12 @@ export function App() {
               dailyLoad={progress.daily_load}
               onChangeDailyLoad={setDailyLoad}
               onToggleSkipToday={toggleSkipToday}
+              sfxEnabled={sfxEnabled}
+              onToggleSfx={toggleSfx}
+              onOpenBackup={() => setBackupOpen(true)}
+              isSignedIn={Boolean(session)}
+              isSupabaseEnabled={isSupabaseEnabled}
+              onSignOut={signOut}
             />
           </div>
         </div>
