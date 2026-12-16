@@ -61,44 +61,20 @@ export function TodayView({
       aria-label="Today's Schedule"
     >
       {/* Header Bar */}
-      <div className="px-4 py-3 bg-[#EAE2D3] border-b border-[#1E1916] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[11px] font-bold uppercase tracking-[0.1em] text-[#C85A32]">
+      <div className="px-3.5 md:px-4 py-3 bg-[#EAE2D3] border-b border-[#1E1916] flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 font-mono-tech text-[10px] md:text-[11px] font-bold uppercase tracking-[0.08em] text-[#C85A32]">
             <span>{schedule.todayHeaderLabel}</span>
             {day && (
-              <span className="text-[#66594E] font-normal">
-                · WEEK {day.weekNumber}
-              </span>
-            )}
-            {day && (
-              <span className="px-1.5 py-0.5 text-[9px] bg-[#C85A32] text-[#F2ECE0] rounded-[2px]">
+              <span className="hidden sm:inline px-1.5 py-0.5 text-[9px] bg-[#C85A32] text-[#F2ECE0] rounded-[2px]">
                 {day.topic.toUpperCase()}
               </span>
             )}
-            {isTodayGoalLocked && (
-              <span className="stamp-enter px-2 py-0.5 text-[10px] bg-[#2B6E6E] text-[#F2ECE0] rounded-[2px]">
-                DAILY GOAL LOCKED // STREAK +1
-              </span>
-            )}
           </div>
-          <h3 className="font-heading text-[16px] font-bold text-[#1E1916]">
-            {schedule.todaySkipped
-              ? 'Today Marked Skipped (+1 Day Shift Active)'
-              : day?.title ?? 'All Curriculum Sessions Complete'}
-          </h3>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenEarlierChecklist}
-            className="font-mono-tech text-[10px] uppercase tracking-[0.06em] px-2.5 py-1 border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] hover:bg-[#1E1916] hover:text-[#F2ECE0] rounded-[2px] transition-colors duration-[120ms] cursor-pointer"
-          >
-            + Tick Earlier Videos
-          </button>
           {day && !schedule.todaySkipped && (
             <span
-              className={`font-mono-tech text-[11px] px-2.5 py-1 border rounded-[2px] ${
+              className={`font-mono-tech text-[10px] md:text-[11px] px-2 py-0.5 border rounded-[2px] shrink-0 ${
                 isTodayGoalLocked
                   ? 'border-[#1E1916] bg-[#2B6E6E] text-[#F2ECE0] stamp-enter'
                   : 'border-[#1E1916] bg-[#F2ECE0] text-[#1E1916]'
@@ -107,9 +83,25 @@ export function TodayView({
               <strong>
                 {todayDoneCount} / {todayTotalCount}
               </strong>{' '}
-              {unitNoun} done today
+              {unitNoun}
             </span>
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-heading text-[15px] md:text-[16px] font-bold text-[#1E1916] leading-snug">
+            {schedule.todaySkipped
+              ? 'Today Marked Skipped (+1 Day Shift Active)'
+              : day?.title ?? 'All Curriculum Sessions Complete'}
+          </h3>
+
+          <button
+            type="button"
+            onClick={onOpenEarlierChecklist}
+            className="font-mono-tech text-[10px] uppercase tracking-[0.05em] px-2.5 py-1 border border-[#C2B59F] bg-[#F2ECE0] text-[#1E1916] hover:border-[#1E1916] hover:bg-[#1E1916] hover:text-[#F2ECE0] rounded-[2px] transition-colors duration-[120ms] cursor-pointer shrink-0"
+          >
+            + Tick Earlier Videos
+          </button>
         </div>
       </div>
 
@@ -426,12 +418,12 @@ export function TodayView({
                     <p className="font-mono-tech text-[11px] text-[#66594E]">
                       {drill.description}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono-tech text-[10px]">
+                    <div className="flex flex-wrap items-center gap-2 pt-1 font-mono-tech text-[10px]">
                       <a
                         href={drill.youtubeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2 py-0.5 border border-[#C2B59F] bg-[#EAE2D3] text-[#1E1916] hover:border-[#C85A32] hover:text-[#C85A32] rounded-[2px] transition-colors duration-[120ms]"
+                        className="px-2.5 py-1 border border-[#C2B59F] bg-[#EAE2D3] text-[#1E1916] hover:border-[#C85A32] hover:text-[#C85A32] rounded-[2px] transition-colors duration-[120ms]"
                       >
                         Watch Lecture ↗
                       </a>
@@ -439,7 +431,7 @@ export function TodayView({
                         href={drill.leetcodeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2 py-0.5 border border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E] hover:bg-[#2B6E6E] hover:text-[#F2ECE0] rounded-[2px] font-semibold transition-colors duration-[120ms]"
+                        className="px-2.5 py-1 border border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E] hover:bg-[#2B6E6E] hover:text-[#F2ECE0] rounded-[2px] font-semibold transition-colors duration-[120ms]"
                       >
                         {drill.questionTitle} ↗
                       </a>
