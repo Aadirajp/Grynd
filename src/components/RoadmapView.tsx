@@ -33,6 +33,7 @@ export function RoadmapView({
   const [query, setQuery] = useState('');
   const [watchFilter, setWatchFilter] = useState<'all' | 'unwatched' | 'watched'>('all');
   const [catchUpUpTo, setCatchUpUpTo] = useState('15');
+  const [bulkOpenMobile, setBulkOpenMobile] = useState(false);
   const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({});
 
   const completedSet = new Set(progress.completed_ids);
@@ -106,35 +107,35 @@ export function RoadmapView({
       aria-label="Full Curriculum Roadmap"
     >
       {/* Top Mode & Filter Bar */}
-      <div className="px-4 py-3 bg-[#ECE7DC] border-b border-[#332722] flex flex-col gap-2.5">
+      <div className="px-3.5 md:px-4 py-3 bg-[#EAE2D3] border-b border-[#1E1916] flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex border border-[#332722] rounded-[2px] overflow-hidden bg-[#F4F1EA]">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="inline-flex border border-[#1E1916] rounded-[2px] overflow-hidden bg-[#F2ECE0]">
               <button
                 type="button"
                 onClick={() => onChangeSubView('schedule')}
                 className={`px-2.5 py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] cursor-pointer transition-colors duration-[120ms] ${
                   subView === 'schedule'
-                    ? 'bg-[#332722] text-[#F4F1EA] font-semibold'
-                    : 'bg-[#F4F1EA] text-[#332722] hover:bg-[#ECE7DC]'
+                    ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
+                    : 'bg-[#F2ECE0] text-[#1E1916] hover:bg-[#EAE2D3]'
                 }`}
               >
-                Schedule ({filteredDays.length} Days)
+                Schedule ({filteredDays.length})
               </button>
               <button
                 type="button"
                 onClick={() => onChangeSubView('all_videos')}
-                className={`px-2.5 py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] border-l border-[#332722] cursor-pointer transition-colors duration-[120ms] ${
+                className={`px-2.5 py-1 text-[10px] font-mono-tech uppercase tracking-[0.06em] border-l border-[#1E1916] cursor-pointer transition-colors duration-[120ms] ${
                   subView === 'all_videos'
-                    ? 'bg-[#332722] text-[#F4F1EA] font-semibold'
-                    : 'bg-[#F4F1EA] text-[#332722] hover:bg-[#ECE7DC]'
+                    ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
+                    : 'bg-[#F2ECE0] text-[#1E1916] hover:bg-[#EAE2D3]'
                 }`}
               >
                 All Videos ({curriculum.totalVideos})
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
               {(
                 [
                   { id: 'all', label: 'All' },
@@ -147,10 +148,10 @@ export function RoadmapView({
                   key={f.id}
                   type="button"
                   onClick={() => onChangePhaseFilter(f.id)}
-                  className={`px-2 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] border rounded-[2px] cursor-pointer transition-colors duration-[120ms] ${
+                  className={`px-2 py-0.5 text-[10px] font-mono-tech uppercase tracking-[0.05em] border rounded-[2px] cursor-pointer whitespace-nowrap shrink-0 transition-colors duration-[120ms] ${
                     phaseFilter === f.id
-                      ? 'border-[#332722] bg-[#332722] text-[#F4F1EA]'
-                      : 'border-[#C8BFAF] bg-[#F4F1EA] text-[#332722] hover:border-[#332722]'
+                      ? 'border-[#1E1916] bg-[#1E1916] text-[#F2ECE0]'
+                      : 'border-[#C2B59F] bg-[#F2ECE0] text-[#1E1916] hover:border-[#1E1916]'
                   }`}
                 >
                   {f.label}
@@ -165,61 +166,95 @@ export function RoadmapView({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter topic, video #, or LC#..."
             aria-label="Filter roadmap"
-            className="px-2.5 py-1 text-[11px] font-mono-tech bg-[#F4F1EA] border border-[#332722] rounded-[2px] text-[#332722] placeholder:text-[#7A6C61] w-full sm:w-60 focus:outline-none"
+            className="px-2.5 py-1.5 md:py-1 text-[11px] font-mono-tech bg-[#F2ECE0] border border-[#1E1916] rounded-[2px] text-[#1E1916] placeholder:text-[#66594E] w-full sm:w-60 focus:outline-none"
           />
         </div>
 
         {/* Bulk Catch-Up Bar when viewing All Videos (#001-#230) */}
         {subView === 'all_videos' && (
-          <div className="pt-2 border-t border-[#C8BFAF] flex flex-wrap items-center justify-between gap-2.5 font-mono-tech text-[11px]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] uppercase tracking-[0.08em] text-[#7A6C61]">
-                WATCHED EARLIER:
-              </span>
-              <label className="inline-flex items-center gap-1.5 text-[#332722]">
-                <span>#001 to #</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={curriculum.totalVideos}
-                  value={catchUpUpTo}
-                  onChange={(e) => setCatchUpUpTo(e.target.value)}
-                  className="w-16 px-1.5 py-0.5 text-[11px] bg-[#F4F1EA] border border-[#332722] rounded-[2px] text-[#332722]"
-                />
-              </label>
+          <div className="pt-2 border-t border-[#C2B59F] flex flex-col gap-2 font-mono-tech text-[11px]">
+            <div className="flex items-center justify-between gap-2 md:hidden">
               <button
                 type="button"
-                onClick={handleBulkMarkUpTo}
-                className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[#332722] bg-[#332722] text-[#F4F1EA] rounded-[2px] cursor-pointer hover:bg-[#3D2F29]"
+                onClick={() => setBulkOpenMobile((v) => !v)}
+                className="px-2 py-1 text-[10px] uppercase tracking-[0.06em] border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] rounded-[2px] cursor-pointer"
               >
-                Mark Watched
+                {bulkOpenMobile ? 'Hide Bulk Catch-Up ▴' : 'Bulk Mark Watched (#1–#N) ▾'}
               </button>
-              <button
-                type="button"
-                onClick={handleMarkWarmupDone}
-                className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[#332722] bg-[#F4F1EA] text-[#332722] rounded-[2px] cursor-pointer hover:bg-[#ECE7DC]"
-              >
-                Mark Warm-Up Days 1–3 Done
-              </button>
+              <div className="inline-flex border border-[#C2B59F] rounded-[2px] overflow-hidden bg-[#F2ECE0]">
+                {(['all', 'unwatched', 'watched'] as const).map((wf, idx) => (
+                  <button
+                    key={wf}
+                    type="button"
+                    onClick={() => setWatchFilter(wf)}
+                    className={`px-2 py-1 text-[10px] uppercase cursor-pointer ${
+                      idx > 0 ? 'border-l border-[#C2B59F]' : ''
+                    } ${
+                      watchFilter === wf
+                        ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
+                        : 'text-[#1E1916]'
+                    }`}
+                  >
+                    {wf}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="inline-flex border border-[#C8BFAF] rounded-[2px] overflow-hidden bg-[#F4F1EA]">
-              {(['all', 'unwatched', 'watched'] as const).map((wf, idx) => (
+            <div
+              className={`${
+                bulkOpenMobile ? 'flex' : 'hidden md:flex'
+              } flex-wrap items-center justify-between gap-2.5`}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] uppercase tracking-[0.08em] text-[#66594E]">
+                  WATCHED EARLIER:
+                </span>
+                <label className="inline-flex items-center gap-1.5 text-[#1E1916]">
+                  <span>#001 to #</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={curriculum.totalVideos}
+                    value={catchUpUpTo}
+                    onChange={(e) => setCatchUpUpTo(e.target.value)}
+                    className="w-16 px-1.5 py-0.5 text-[11px] bg-[#F2ECE0] border border-[#1E1916] rounded-[2px] text-[#1E1916]"
+                  />
+                </label>
                 <button
-                  key={wf}
                   type="button"
-                  onClick={() => setWatchFilter(wf)}
-                  className={`px-2 py-0.5 text-[10px] uppercase cursor-pointer ${
-                    idx > 0 ? 'border-l border-[#C8BFAF]' : ''
-                  } ${
-                    watchFilter === wf
-                      ? 'bg-[#332722] text-[#F4F1EA] font-semibold'
-                      : 'text-[#332722] hover:bg-[#ECE7DC]'
-                  }`}
+                  onClick={handleBulkMarkUpTo}
+                  className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[#1E1916] bg-[#1E1916] text-[#F2ECE0] rounded-[2px] cursor-pointer hover:bg-[#271F1B]"
                 >
-                  {wf}
+                  Mark Watched
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={handleMarkWarmupDone}
+                  className="px-2.5 py-1 text-[10px] uppercase tracking-[0.05em] border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] rounded-[2px] cursor-pointer hover:bg-[#EAE2D3]"
+                >
+                  Mark Warm-Up Days 1–3 Done
+                </button>
+              </div>
+
+              <div className="hidden md:inline-flex border border-[#C2B59F] rounded-[2px] overflow-hidden bg-[#F2ECE0]">
+                {(['all', 'unwatched', 'watched'] as const).map((wf, idx) => (
+                  <button
+                    key={wf}
+                    type="button"
+                    onClick={() => setWatchFilter(wf)}
+                    className={`px-2 py-0.5 text-[10px] uppercase cursor-pointer ${
+                      idx > 0 ? 'border-l border-[#C2B59F]' : ''
+                    } ${
+                      watchFilter === wf
+                        ? 'bg-[#1E1916] text-[#F2ECE0] font-semibold'
+                        : 'text-[#1E1916] hover:bg-[#EAE2D3]'
+                    }`}
+                  >
+                    {wf}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
