@@ -11,6 +11,12 @@ interface SpecSidebarProps {
   dailyLoad: DailyLoad;
   onChangeDailyLoad: (load: DailyLoad) => void;
   onToggleSkipToday: () => void;
+  sfxEnabled: boolean;
+  onToggleSfx: () => void;
+  onOpenBackup: () => void;
+  isSignedIn: boolean;
+  isSupabaseEnabled: boolean;
+  onSignOut: () => void;
 }
 
 export function SpecSidebar({
@@ -22,6 +28,12 @@ export function SpecSidebar({
   dailyLoad,
   onChangeDailyLoad,
   onToggleSkipToday,
+  sfxEnabled,
+  onToggleSfx,
+  onOpenBackup,
+  isSignedIn,
+  isSupabaseEnabled,
+  onSignOut,
 }: SpecSidebarProps) {
   const remainingVideos = Math.max(
     0,
@@ -72,8 +84,8 @@ export function SpecSidebar({
 
       {/* Segmented Control Groups */}
       <div className="border border-[#1E1916] rounded-[3px] bg-[#F2ECE0] p-3.5 flex flex-col gap-3.5">
-        {/* VIEW */}
-        <div className="flex flex-col gap-1.5">
+        {/* VIEW (Desktop only — mobile uses bottom navigation bar) */}
+        <div className="hidden md:flex flex-col gap-1.5">
           <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#66594E]">
             VIEW
           </span>
@@ -269,6 +281,40 @@ export function SpecSidebar({
             <div className="font-semibold text-[#1E1916] mt-0.5">1 of 1</div>
           </div>
         </div>
+      </div>
+
+      {/* Mobile Utilities & Account Strip (keeps TopBar uncluttered on phones) */}
+      <div className="md:hidden border border-[#1E1916] rounded-[3px] bg-[#EAE2D3] p-3 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px]">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleSfx}
+            className={`px-2.5 py-1.5 text-[10px] font-semibold uppercase rounded-[2px] border cursor-pointer ${
+              sfxEnabled
+                ? 'border-[#1E1916] bg-[#1E1916] text-[#F2ECE0]'
+                : 'border-[#C2B59F] bg-[#F2ECE0] text-[#66594E]'
+            }`}
+          >
+            SFX: {sfxEnabled ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            onClick={onOpenBackup}
+            className="px-2.5 py-1.5 text-[10px] font-semibold uppercase rounded-[2px] border border-[#1E1916] bg-[#F2ECE0] text-[#1E1916] cursor-pointer"
+          >
+            Backup JSON
+          </button>
+        </div>
+
+        {isSupabaseEnabled && isSignedIn && (
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="px-2.5 py-1.5 text-[10px] font-semibold uppercase rounded-[2px] border border-[#C85A32] bg-[#C85A32] text-[#F2ECE0] cursor-pointer"
+          >
+            Sign Out
+          </button>
+        )}
       </div>
     </aside>
   );
