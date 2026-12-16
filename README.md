@@ -93,3 +93,66 @@ Without Supabase keys configured, GRYND runs seamlessly in `LOCAL` mode using `l
 
 ### Tests & Production Build
 
+```bash
+npm test       # Runs 10 Vitest unit & URL guardrail tests
+npm run build  # Type-checks (tsc -b) and builds production bundle
+```
+
+---
+
+## Multi-Device Cloud Sync (Supabase + Vercel)
+
+1. **Provision Database & RLS:** Run [`supabase-schema.sql`](supabase-schema.sql) in your Supabase SQL Editor to create `public.user_progress` with Row Level Security (`auth.uid() = user_id`).
+2. **Environment Variables:** Copy [`.env.example`](.env.example) to `.env.local` (for local dev) and set the same variables in Vercel **Project Settings → Environment Variables**:
+   ```env
+   VITE_SUPABASE_URL=https://your-project-id.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+   ```
+3. **Deploy:** Push to `main` or deploy via Vercel (`npm run build` → `dist/`, SPA rewrites handled by [`vercel.json`](vercel.json)).
+
+---
+
+## Refreshing Curriculum Metadata
+
+[`scripts/fetch_raw.py`](scripts/fetch_raw.py) and [`scripts/build_curriculum.py`](scripts/build_curriculum.py) scrape the playlists via `yt-dlp`, match LeetCode's problem catalog, verify practice links, and assert 100% URL coverage before writing [`src/data/curriculum.json`](src/data/curriculum.json):
+
+```bash
+python3 scripts/fetch_raw.py
+python3 scripts/build_curriculum.py
+```
+
+---
+
+## Project Structure
+
+```text
+├── public/                     # Brand emblems & favicons (grynd-logo.png, grynd-logo-light.png, favicon.png)
+├── index.html                  # Fonts (Archivo Black, Space Grotesk, IBM Plex Mono) & icons
+├── supabase-schema.sql         # user_progress table & Row Level Security policies
+├── vercel.json                 # SPA routing for Vercel
+├── .env.example                # Supabase environment template
+├── scripts/
+│   ├── fetch_raw.py            # Scrapes YouTube playlists (yt-dlp) & LeetCode catalog
+│   └── build_curriculum.py     # Verifies links & generates src/data/curriculum.json
+└── src/
+    ├── App.tsx
+    ├── index.css               # Blueprint graph-paper grid & espresso ink tokens
+    ├── data/curriculum.json    # Verified 230-video curriculum + Warm-Up + OOP Pit Stop
+    ├── hooks/useGryndStore.ts  # Optimistic state, IST rollover, SFX & Supabase sync
+    ├── lib/
+    │   ├── gamification.ts     # XP, Solo Mastery, Comebacks & Ridge Checkpoints
+    │   ├── scheduler.ts        # 5+2 cycle, OOP Pit Stop, IST dates & auto-shift engine
+    │   ├── scheduler.test.ts   # Unit & URL guardrail test suite
+    │   ├── sfx.ts              # Web Audio mechanical click & chime synthesizer
+    │   └── supabase.ts         # Supabase client setup
+    └── components/
+        ├── TopBar.tsx          # Brand header, phase pills, XP, SFX toggle & sync pill
+        ├── MountainBlueprint.tsx # Interactive SVG ridge, scaling climber & Expedition Log
+        ├── SpecSidebar.tsx     # Dark espresso brief, controls, readout & title block
+        ├── TaskRow.tsx         # Video/practice row with independent checkbox & links
+        ├── TodayView.tsx       # IST daily workspace, Daily Goal stamp & Bonus Ascent
+        ├── RoadmapView.tsx     # Schedule-by-day + All Videos (#001–#230) catch-up mode
+        ├── RevisionView.tsx    # Needs Revision queue & Spaced Repetition pool
+        ├── AuthScreen.tsx      # Email/Password Supabase auth matching blueprint theme
+        └── JsonBackupModal.tsx # Export / Import grynd-progress.json
+```
