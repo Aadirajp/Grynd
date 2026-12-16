@@ -48,22 +48,22 @@ export function RevisionView({
       aria-label="Revision Queue and Spaced Repetition"
     >
       {/* Needs Revision Queue */}
-      <div className="border border-[#332722] rounded-[3px] bg-[#F4F1EA] overflow-hidden">
-        <div className="px-4 py-3 bg-[#ECE7DC] border-b border-[#332722] flex flex-wrap items-center justify-between gap-2">
+      <div className="border border-[var(--border-strong)] rounded-[3px] bg-[var(--bg-elevated)] overflow-hidden">
+        <div className="px-4 py-3 bg-[var(--bg-panel)] border-b border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col gap-0.5">
-            <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7A6C61]">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
               DAY 6 QUEUE // NEEDS REVISION
             </span>
-            <h3 className="font-heading text-[15px] font-bold text-[#332722]">
+            <h3 className="font-heading text-[15px] font-bold text-[var(--ink-primary)]">
               Flagged Problems to Re-Solve from Scratch ({needsRevisionVideos.length})
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-tech text-[10px] font-bold px-2 py-0.5 border border-[#C9821E] bg-[#F2ECE0] text-[#C9821E] rounded-[2px]">
+            <span className="font-mono-tech text-[10px] font-bold px-2 py-0.5 border border-[var(--accent-amber)] bg-[var(--bg-paper)] text-[var(--accent-amber)] rounded-[2px]">
               REVISED &amp; LOCKED: {comebackCount}
             </span>
             {nextRev1 && (
-              <span className="font-mono-tech text-[10px] px-2 py-0.5 border border-[#2B6E6E] bg-[#F2ECE0] text-[#2B6E6E] rounded-[2px]">
+              <span className="font-mono-tech text-[10px] px-2 py-0.5 border border-[var(--accent-teal)] bg-[var(--bg-paper)] text-[var(--accent-teal)] rounded-[2px]">
                 NEXT REV DAY 1: {nextRev1.date}
               </span>
             )}
@@ -83,25 +83,25 @@ export function RevisionView({
             />
           ))
         ) : (
-          <div className="p-5 font-mono-tech text-[12px] text-[#7A6C61]">
+          <div className="p-5 font-mono-tech text-[12px] text-[var(--ink-secondary)]">
             Queue clear. Toggle any problem&apos;s button to &ldquo;Revise (+15 XP)&rdquo; to stage it for Week Day 6, then clear it here for a +35 XP Comeback Lock.
           </div>
         )}
       </div>
 
       {/* Spaced Repetition Pool */}
-      <div className="border border-[#332722] rounded-[3px] bg-[#F4F1EA] overflow-hidden">
-        <div className="px-4 py-3 bg-[#ECE7DC] border-b border-[#332722] flex flex-wrap items-center justify-between gap-2">
+      <div className="border border-[var(--border-strong)] rounded-[3px] bg-[var(--bg-elevated)] overflow-hidden">
+        <div className="px-4 py-3 bg-[var(--bg-panel)] border-b border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col gap-0.5">
-            <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7A6C61]">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
               DAY 7 QUEUE // SPACED REPETITION
             </span>
-            <h3 className="font-heading text-[15px] font-bold text-[#332722]">
+            <h3 className="font-heading text-[15px] font-bold text-[var(--ink-primary)]">
               Completed Problems Ready for Recall ({spacedPoolVideos.length})
             </h3>
           </div>
           {nextRev2 && (
-            <span className="font-mono-tech text-[10px] px-2 py-0.5 border border-[#332722] bg-[#F4F1EA] rounded-[2px]">
+            <span className="font-mono-tech text-[10px] px-2 py-0.5 border border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)] rounded-[2px]">
               NEXT REV DAY 2: {nextRev2.date}
             </span>
           )}
@@ -119,7 +119,7 @@ export function RevisionView({
             />
           ))
         ) : (
-          <div className="p-5 font-mono-tech text-[12px] text-[#7A6C61]">
+          <div className="p-5 font-mono-tech text-[12px] text-[var(--ink-secondary)]">
             Complete problem videos in Today or Roadmap to populate your Day 7 spaced-repetition archive.
           </div>
         )}
