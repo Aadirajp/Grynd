@@ -268,6 +268,11 @@ export function SpecSidebar({
             <div className="font-bold text-[var(--accent-teal)] mt-0.5">
               {formatShortDate(schedule.estimatedFinishDate)}
             </div>
+            {schedule.daysAhead > 0 && (
+              <div className="text-[9px] font-bold uppercase tracking-[0.06em] text-[var(--accent-amber)] mt-0.5">
+                -{schedule.daysAhead} DAY{schedule.daysAhead > 1 ? 'S' : ''} AHEAD
+              </div>
+            )}
           </div>
           <div className="p-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-panel)]">
             <div className="text-[9px] uppercase tracking-[0.12em] text-[var(--ink-secondary)]">WATCH TIME</div>
