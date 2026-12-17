@@ -5,6 +5,7 @@ create table if not exists public.user_progress (
   user_id uuid primary key references auth.users (id) on delete cascade,
   completed_ids text[] not null default '{}',
   completed_dates jsonb not null default '{}'::jsonb,
+  focus_logs jsonb not null default '{}'::jsonb,
   revision_ids text[] not null default '{}',
   skipped_dates text[] not null default '{}',
   daily_load integer not null default 3 check (daily_load in (2, 3, 4)),
@@ -14,6 +15,9 @@ create table if not exists public.user_progress (
 
 alter table public.user_progress
   add column if not exists completed_dates jsonb not null default '{}'::jsonb;
+
+alter table public.user_progress
+  add column if not exists focus_logs jsonb not null default '{}'::jsonb;
 
 alter table public.user_progress enable row level security;
 
