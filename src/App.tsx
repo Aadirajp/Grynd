@@ -12,9 +12,11 @@ import { computeExpeditionSummary } from './lib/gamification';
 import { useGryndStore } from './hooks/useGryndStore';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useTheme } from './hooks/useTheme';
+import { useFocusTimer, type LinkableTaskOption } from './hooks/useFocusTimer';
 import { TopBar } from './components/TopBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MountainBlueprint } from './components/MountainBlueprint';
+import { ActivityTelemetry } from './components/ActivityTelemetry';
 import { SpecSidebar } from './components/SpecSidebar';
 import { TodayView } from './components/TodayView';
 import { RoadmapView, type RoadmapSubView } from './components/RoadmapView';
@@ -48,12 +50,14 @@ export function App() {
     setDailyLoad,
     toggleSkipToday,
     recordSkippedDates,
+    logFocusSession,
     importProgress,
     signOut,
   } = useGryndStore();
 
   const { canInstall, promptInstall } = useInstallPrompt();
   const { theme, setTheme } = useTheme();
+  const focusTimer = useFocusTimer(logFocusSession);
 
   const [activeView, setActiveView] = useState<ViewMode>('today');
   const [mobileTab, setMobileTab] = useState<MobileTab>('today');
@@ -271,6 +275,50 @@ export function App() {
     return 'WARMUP';
   }, [schedule.todayDay]);
 
+  const linkableTasks: LinkableTaskOption[] = useMemo(() => {
+    const opts: LinkableTaskOption[] = [];
+    const day = schedule.todayDay;
+    if (day) {
+      if (day.dayType === 'warmup' && day.customDay) {
+        if (day.customDay.video && day.trackableIds.includes(day.customDay.video.id)) {
+          opts.push({ id: day.customDay.video.id, label: day.customDay.video.title });
+        }
+        day.customDay.drills.forEach((d, idx) => {
+          opts.push({ id: d.id, label: `Drill 0${idx + 1} — ${d.title}` });
+        });
+      } else if (day.dayType === 'oop' && day.oopPitStop) {
+        if (day.trackableIds.includes(day.oopPitStop.video.id)) {
+          opts.push({ id: day.oopPitStop.video.id, label: day.oopPitStop.video.title });
+        }
+        day.oopPitStop.checklist.forEach((c, idx) => {
+          opts.push({ id: c.id, label: `OOP 0${idx + 1} — ${c.title}` });
+        });
+      } else if (day.dayType === 'learn') {
+        for (const v of day.videos) {
+          opts.push({ id: v.id, label: `#${String(v.index).padStart(3, '0')} — ${v.title}` });
+        }
+      } else if (day.revisionPoolVideos) {
+        for (const v of day.revisionPoolVideos) {
+          opts.push({ id: v.id, label: `Rev: ${v.title}` });
+        }
+      }
+    }
+    for (const b of pushedBonusItems) {
+      const label =
+        b.kind === 'video'
+          ? `Bonus: #${String(b.video.index).padStart(3, '0')} — ${b.video.title}`
+          : b.kind === 'supp_video'
+          ? `Bonus: ${b.suppVideo.title}`
+          : `Bonus: ${b.drill.title}`;
+      opts.push({ id: b.id, label });
+    }
+    return opts;
+  }, [schedule.todayDay, pushedBonusItems]);
+
+  const todayFocusLog = progress.focus_logs?.[todayStr];
+  const todayFocusMinutes = todayFocusLog?.minutes ?? 0;
+  const todayFocusSessions = todayFocusLog?.sessions ?? 0;
+
   const handleSelectPhaseFromTopBar = (phase: PhaseId) => {
     setPhaseFilter((prev) => (prev === phase ? 'all' : phase));
     handleSelectView('roadmap');
@@ -329,7 +377,7 @@ export function App() {
         <div className="grid grid-cols-1 lg:grid-cols-[72fr_28fr] gap-4 md:gap-5 items-start">
           {/* Main Left Canvas (~72% desktop, full width mobile) */}
           <div className="flex flex-col gap-4 min-w-0">
-            <div className={mobileTab === 'ascent' ? 'block' : 'hidden md:block'}>
+            <div className={mobileTab === 'ascent' ? 'flex flex-col gap-4' : 'hidden md:block'}>
               <MountainBlueprint
                 elevationPercent={schedule.elevationPercent}
                 completedVideos={schedule.completedVideoCount}
@@ -341,10 +389,15 @@ export function App() {
                 expeditionLog={expeditionLog}
                 theme={theme}
               />
+              {mobileTab === 'ascent' && (
+                <div className="md:hidden">
+                  <ActivityTelemetry progress={progress} todayStr={todayStr} />
+                </div>
+              )}
             </div>
 
             {activeView === 'today' && (
-              <div className={mobileTab === 'ascent' ? 'hidden md:block' : 'block'}>
+              <div className={mobileTab === 'ascent' ? 'hidden md:flex md:flex-col md:gap-4' : 'flex flex-col gap-4'}>
                 <TodayView
                   schedule={schedule}
                   progress={progress}
@@ -352,17 +405,24 @@ export function App() {
                   lastStamp={lastStamp}
                   pushedBonusItems={pushedBonusItems}
                   nextBonusCandidate={nextBonusCandidate}
+                  focusTimer={focusTimer}
+                  linkableTasks={linkableTasks}
+                  todayFocusMinutes={todayFocusMinutes}
+                  todayFocusSessions={todayFocusSessions}
                   onPullNextBonusTask={handlePullNextBonusTask}
                   onToggleComplete={toggleComplete}
                   onToggleRevision={toggleRevision}
                   onToggleSkipToday={toggleSkipToday}
                   onOpenEarlierChecklist={handleOpenEarlierChecklist}
                 />
+                <div className="hidden md:block">
+                  <ActivityTelemetry progress={progress} todayStr={todayStr} />
+                </div>
               </div>
             )}
 
             {activeView === 'roadmap' && (
-              <div className={mobileTab === 'ascent' ? 'hidden md:block' : 'block'}>
+              <div className={mobileTab === 'ascent' ? 'hidden md:flex md:flex-col md:gap-4' : 'flex flex-col gap-4'}>
                 <RoadmapView
                   curriculum={curriculum}
                   schedule={schedule}
@@ -375,6 +435,7 @@ export function App() {
                   onMarkManyComplete={markManyComplete}
                   onToggleRevision={toggleRevision}
                 />
+                <ActivityTelemetry progress={progress} todayStr={todayStr} />
               </div>
             )}
 
@@ -415,6 +476,10 @@ export function App() {
               isSignedIn={Boolean(session)}
               isSupabaseEnabled={isSupabaseEnabled}
               onSignOut={signOut}
+              focusTimer={focusTimer}
+              linkableTasks={linkableTasks}
+              todayFocusMinutes={todayFocusMinutes}
+              todayFocusSessions={todayFocusSessions}
             />
           </div>
         </div>
