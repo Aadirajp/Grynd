@@ -99,6 +99,7 @@ export type SyncStatus = 'SYNCED' | 'SAVING...' | 'OFFLINE' | 'LOCAL';
 
 export interface UserProgressState {
   completed_ids: string[];
+  completed_dates: Record<string, string>; // { [itemId]: 'YYYY-MM-DD' } in IST
   revision_ids: string[];
   skipped_dates: string[];
   daily_load: DailyLoad;
