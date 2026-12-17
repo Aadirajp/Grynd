@@ -7,6 +7,8 @@ import {
 } from '../lib/scheduler';
 import type { UserProgressState } from '../types/curriculum';
 import type { StampToast } from '../hooks/useGryndStore';
+import type { FocusTimerController, LinkableTaskOption } from '../hooks/useFocusTimer';
+import { FocusTimerPanel } from './FocusTimerPanel';
 import { TaskRow } from './TaskRow';
 
 interface TodayViewProps {
@@ -16,6 +18,10 @@ interface TodayViewProps {
   lastStamp: StampToast | null;
   pushedBonusItems: BonusCandidate[];
   nextBonusCandidate: BonusCandidate | null;
+  focusTimer: FocusTimerController;
+  linkableTasks: LinkableTaskOption[];
+  todayFocusMinutes: number;
+  todayFocusSessions: number;
   onPullNextBonusTask: (candidate: BonusCandidate) => void;
   onToggleComplete: (id: string, isBonus?: boolean) => void;
   onToggleRevision: (id: string) => void;
@@ -36,6 +42,10 @@ export function TodayView({
   lastStamp,
   pushedBonusItems,
   nextBonusCandidate,
+  focusTimer,
+  linkableTasks,
+  todayFocusMinutes,
+  todayFocusSessions,
   onPullNextBonusTask,
   onToggleComplete,
   onToggleRevision,
@@ -43,6 +53,7 @@ export function TodayView({
   onOpenEarlierChecklist,
 }: TodayViewProps) {
   const [showAllEarly, setShowAllEarly] = useState(false);
+  const [mobileTimerOpen, setMobileTimerOpen] = useState(false);
   const completedSet = new Set(progress.completed_ids);
   const revisionSet = new Set(progress.revision_ids);
   const day = schedule.todayDay;
@@ -120,6 +131,61 @@ export function TodayView({
             + Tick Earlier Videos
           </button>
         </div>
+      </div>
+
+      {/* Mobile Top-Drawer Focus Timer Trigger (44px+ tap target, never overlaps bottom nav) */}
+      <div className="md:hidden border-b border-[var(--border-strong)] bg-[var(--bg-elevated)]">
+        <div className="px-3.5 py-2 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileTimerOpen((prev) => !prev)}
+            className={`flex-1 min-h-[44px] px-3 py-2 flex items-center justify-between gap-2 border rounded-[2px] font-mono-tech text-[11px] font-bold uppercase tracking-[0.06em] tabular-nums cursor-pointer transition-colors duration-[120ms] ${
+              focusTimer.status === 'running'
+                ? 'border-[var(--border-strong)] bg-[var(--accent-terracotta)] text-[#F2ECE0]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)]'
+            }`}
+          >
+            <span>
+              FOCUS // {focusTimer.compactClock}
+            </span>
+            <span className="text-[10px] opacity-90">
+              {mobileTimerOpen
+                ? 'HIDE ▴'
+                : focusTimer.status === 'running'
+                ? 'ACTIVE ▾'
+                : 'OPEN ▾'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={focusTimer.startPause}
+            className={`min-h-[44px] px-3.5 py-2 border border-[var(--border-strong)] rounded-[2px] font-mono-tech text-[11px] font-bold uppercase tracking-[0.06em] cursor-pointer ${
+              focusTimer.status === 'running'
+                ? 'bg-[var(--ink-primary)] text-[var(--ink-inverted)]'
+                : 'bg-[var(--accent-amber)] text-[#121110]'
+            }`}
+          >
+            {focusTimer.status === 'running'
+              ? 'Pause'
+              : focusTimer.status === 'paused'
+              ? 'Resume'
+              : 'Start'}
+          </button>
+        </div>
+
+        {mobileTimerOpen && (
+          <div className="px-3 pb-3">
+            <FocusTimerPanel
+              timer={focusTimer}
+              linkableTasks={linkableTasks}
+              todayFocusMinutes={todayFocusMinutes}
+              todayFocusSessions={todayFocusSessions}
+              onClose={() => setMobileTimerOpen(false)}
+              compactHeader
+            />
+          </div>
+        )}
       </div>
 
       {/* Live Tactile Ink-Stamp Confirmation Strip */}
