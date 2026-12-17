@@ -526,6 +526,7 @@ function computeBaselineFinishDate(
   const baselineProgress: UserProgressState = {
     completed_ids: [],
     completed_dates: {},
+    focus_logs: {},
     revision_ids: [],
     skipped_dates: progress.skipped_dates,
     daily_load: progress.daily_load,
