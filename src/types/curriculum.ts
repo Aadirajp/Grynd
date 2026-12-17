@@ -97,9 +97,15 @@ export type ViewMode = 'today' | 'roadmap' | 'revision';
 export type MobileTab = 'today' | 'ascent' | 'roadmap' | 'revision';
 export type SyncStatus = 'SYNCED' | 'SAVING...' | 'OFFLINE' | 'LOCAL';
 
+export interface FocusDayLog {
+  minutes: number;
+  sessions: number;
+}
+
 export interface UserProgressState {
   completed_ids: string[];
   completed_dates: Record<string, string>; // { [itemId]: 'YYYY-MM-DD' } in IST
+  focus_logs: Record<string, FocusDayLog>; // { ['YYYY-MM-DD']: { minutes, sessions } } in IST
   revision_ids: string[];
   skipped_dates: string[];
   daily_load: DailyLoad;
