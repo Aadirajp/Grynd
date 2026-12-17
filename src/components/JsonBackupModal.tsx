@@ -84,7 +84,7 @@ export function JsonBackupModal({
             <div>
               <div className="font-semibold text-[var(--ink-primary)]">DOWNLOAD BACKUP</div>
               <div className="text-[var(--ink-secondary)] text-[10px]">
-                Saves completed IDs, revision flags, skipped dates, and daily load.
+                Saves completed IDs, completion dates, revision flags, skipped dates, and daily load.
               </div>
             </div>
             <button
