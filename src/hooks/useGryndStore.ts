@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import type { DailyLoad, SyncStatus, UserProgressState } from '../types/curriculum';
+import type { DailyLoad, FocusDayLog, SyncStatus, UserProgressState } from '../types/curriculum';
 import {
   DEFAULT_START_DATE,
   getISTDateString,
   getMsUntilNextISTMidnight,
 } from '../lib/scheduler';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { playCheckpointSeal, playSoloLock, playTickStamp } from '../lib/sfx';
+import {
+  playCheckpointSeal,
+  playFocusCompleteChime,
+  playSoloLock,
+  playTickStamp,
+} from '../lib/sfx';
 
 const LOCAL_STORAGE_PREFIX = 'grynd:progress:v1';
 const PENDING_SYNC_PREFIX = 'grynd:pending_sync:v1';
@@ -65,6 +70,7 @@ export function getDefaultProgress(): UserProgressState {
   return {
     completed_ids: [],
     completed_dates: {},
+    focus_logs: {},
     revision_ids: [],
     skipped_dates: [],
     daily_load: 3,
@@ -88,6 +94,25 @@ function sanitizeCompletedDates(
   return clean;
 }
 
+function sanitizeFocusLogs(rawLogs: unknown): Record<string, FocusDayLog> {
+  if (!rawLogs || typeof rawLogs !== 'object' || Array.isArray(rawLogs)) {
+    return {};
+  }
+  const clean: Record<string, FocusDayLog> = {};
+  for (const [dateStr, val] of Object.entries(rawLogs as Record<string, unknown>)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || !val || typeof val !== 'object') {
+      continue;
+    }
+    const obj = val as Partial<FocusDayLog>;
+    const minutes = Math.max(0, Math.round(Number(obj.minutes) || 0));
+    const sessions = Math.max(0, Math.round(Number(obj.sessions) || 0));
+    if (minutes > 0 || sessions > 0) {
+      clean[dateStr] = { minutes, sessions };
+    }
+  }
+  return clean;
+}
+
 function sanitizeProgress(raw: Partial<UserProgressState> | null | undefined): UserProgressState {
   const def = getDefaultProgress();
   if (!raw || typeof raw !== 'object') return def;
@@ -99,6 +124,7 @@ function sanitizeProgress(raw: Partial<UserProgressState> | null | undefined): U
   return {
     completed_ids: completedIds,
     completed_dates: sanitizeCompletedDates(raw.completed_dates, completedSet),
+    focus_logs: sanitizeFocusLogs(raw.focus_logs),
     revision_ids: Array.isArray(raw.revision_ids) ? Array.from(new Set(raw.revision_ids.map(String))) : [],
     skipped_dates: Array.isArray(raw.skipped_dates) ? Array.from(new Set(raw.skipped_dates.map(String))) : [],
     daily_load: load,
@@ -200,6 +226,7 @@ export interface GryndStore {
   setDailyLoad: (load: DailyLoad) => void;
   toggleSkipToday: () => void;
   recordSkippedDates: (dates: string[]) => void;
+  logFocusSession: (minutes: number, linkedTaskTitle?: string | null) => void;
   importProgress: (raw: unknown) => boolean;
   signOut: () => Promise<void>;
 }
@@ -344,23 +371,49 @@ export function useGryndStore(): GryndStore {
           user_id: targetUserId,
           completed_ids: state.completed_ids,
           completed_dates: state.completed_dates,
+          focus_logs: state.focus_logs,
           revision_ids: state.revision_ids,
           skipped_dates: state.skipped_dates,
           daily_load: state.daily_load,
           start_date: state.start_date,
         });
 
-        // Graceful fallback if the Supabase table hasn't added completed_dates column yet
-        if (error && error.message?.includes('completed_dates')) {
-          const fallback = await supabase.from('user_progress').upsert({
+        // Graceful fallback if optional JSONB columns haven't been added via schema migration yet
+        if (
+          error &&
+          (error.message?.includes('completed_dates') || error.message?.includes('focus_logs'))
+        ) {
+          const payload: Record<string, unknown> = {
             user_id: targetUserId,
             completed_ids: state.completed_ids,
             revision_ids: state.revision_ids,
             skipped_dates: state.skipped_dates,
             daily_load: state.daily_load,
             start_date: state.start_date,
-          });
+          };
+          if (!error.message.includes('completed_dates')) {
+            payload.completed_dates = state.completed_dates;
+          }
+          if (!error.message.includes('focus_logs')) {
+            payload.focus_logs = state.focus_logs;
+          }
+          const fallback = await supabase.from('user_progress').upsert(payload);
           error = fallback.error;
+
+          if (
+            error &&
+            (error.message?.includes('completed_dates') || error.message?.includes('focus_logs'))
+          ) {
+            const baseFallback = await supabase.from('user_progress').upsert({
+              user_id: targetUserId,
+              completed_ids: state.completed_ids,
+              revision_ids: state.revision_ids,
+              skipped_dates: state.skipped_dates,
+              daily_load: state.daily_load,
+              start_date: state.start_date,
+            });
+            error = baseFallback.error;
+          }
         }
 
         if (error) {
@@ -410,18 +463,25 @@ export function useGryndStore(): GryndStore {
 
         let { data, error } = await supabase
           .from('user_progress')
-          .select('completed_ids, completed_dates, revision_ids, skipped_dates, daily_load, start_date')
+          .select('completed_ids, completed_dates, focus_logs, revision_ids, skipped_dates, daily_load, start_date')
           .eq('user_id', userId)
           .maybeSingle();
 
-        if (error && error.message?.includes('completed_dates')) {
+        if (
+          error &&
+          (error.message?.includes('completed_dates') || error.message?.includes('focus_logs'))
+        ) {
           const fallback = await supabase
             .from('user_progress')
             .select('completed_ids, revision_ids, skipped_dates, daily_load, start_date')
             .eq('user_id', userId)
             .maybeSingle();
           data = fallback.data
-            ? { ...fallback.data, completed_dates: localSnapshot.completed_dates }
+            ? {
+                ...fallback.data,
+                completed_dates: localSnapshot.completed_dates,
+                focus_logs: localSnapshot.focus_logs,
+              }
             : null;
           error = fallback.error;
         }
@@ -441,6 +501,10 @@ export function useGryndStore(): GryndStore {
               rawCloud.completed_dates && typeof rawCloud.completed_dates === 'object'
                 ? rawCloud.completed_dates
                 : localSnapshot.completed_dates,
+            focus_logs:
+              rawCloud.focus_logs && typeof rawCloud.focus_logs === 'object'
+                ? rawCloud.focus_logs
+                : localSnapshot.focus_logs,
           };
           const cloud = sanitizeProgress(mergedRaw);
           setProgress(cloud);
@@ -493,13 +557,17 @@ export function useGryndStore(): GryndStore {
           }
           const incoming = payload.new as Partial<UserProgressState> | undefined;
           if (!incoming || !Array.isArray(incoming.completed_ids)) return;
-          const fallbackDates = loadLocalProgress(userId).completed_dates;
+          const fallbackLocal = loadLocalProgress(userId);
           const next = sanitizeProgress({
             ...incoming,
             completed_dates:
               incoming.completed_dates && typeof incoming.completed_dates === 'object'
                 ? incoming.completed_dates
-                : fallbackDates,
+                : fallbackLocal.completed_dates,
+            focus_logs:
+              incoming.focus_logs && typeof incoming.focus_logs === 'object'
+                ? incoming.focus_logs
+                : fallbackLocal.focus_logs,
           });
           setProgress(next);
           saveLocalProgress(next, userId);
@@ -727,6 +795,31 @@ export function useGryndStore(): GryndStore {
     [persistProgress]
   );
 
+  const logFocusSession = useCallback(
+    (minutes: number, linkedTaskTitle?: string | null) => {
+      const mins = Math.max(1, Math.round(minutes));
+      const logDate = getISTDateString();
+      playFocusCompleteChime(sfxEnabled);
+      const taskNote = linkedTaskTitle ? ` · ${linkedTaskTitle}` : '';
+      emitStamp('SESSION LOGGED', `+${mins}m FOCUS · +25 XP${taskNote}`, 'ochre');
+
+      persistProgress((prev) => {
+        const current = prev.focus_logs?.[logDate] ?? { minutes: 0, sessions: 0 };
+        return {
+          ...prev,
+          focus_logs: {
+            ...(prev.focus_logs ?? {}),
+            [logDate]: {
+              minutes: current.minutes + mins,
+              sessions: current.sessions + 1,
+            },
+          },
+        };
+      });
+    },
+    [sfxEnabled, emitStamp, persistProgress]
+  );
+
   const importProgress = useCallback(
     (raw: unknown): boolean => {
       if (!raw || typeof raw !== 'object') return false;
@@ -769,6 +862,7 @@ export function useGryndStore(): GryndStore {
     setDailyLoad,
     toggleSkipToday,
     recordSkippedDates,
+    logFocusSession,
     importProgress,
     signOut,
   };
