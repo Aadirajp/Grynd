@@ -8,6 +8,7 @@ interface TaskRowProps {
   onToggleRevision: () => void;
   compact?: boolean;
   revisionMode?: boolean;
+  completedEarlyLabel?: string;
 }
 
 export function TaskRow({
@@ -18,6 +19,7 @@ export function TaskRow({
   onToggleRevision,
   compact = false,
   revisionMode = false,
+  completedEarlyLabel,
 }: TaskRowProps) {
   const pl = video.practiceLink;
 
@@ -72,6 +74,11 @@ export function TaskRow({
           >
             YT {video.durationFormatted} ↗
           </a>
+          {completedEarlyLabel && (
+            <span className="font-mono-tech text-[9px] font-bold uppercase tracking-[0.06em] px-1.5 py-0.5 border border-[var(--accent-teal)] bg-[var(--bg-panel)] text-[var(--accent-teal)] rounded-[2px]">
+              {completedEarlyLabel}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[11px]">
