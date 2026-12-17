@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import {
+  formatBadgeDate,
   formatShortDate,
   type BonusCandidate,
   type ScheduleSummary,
@@ -40,9 +42,17 @@ export function TodayView({
   onToggleSkipToday,
   onOpenEarlierChecklist,
 }: TodayViewProps) {
+  const [showAllEarly, setShowAllEarly] = useState(false);
   const completedSet = new Set(progress.completed_ids);
   const revisionSet = new Set(progress.revision_ids);
   const day = schedule.todayDay;
+  const pushedIdSet = new Set(pushedBonusItems.map((b) => b.id));
+  const extraEarlyItems = (day?.earlyCompletedItems ?? []).filter(
+    (item) => !pushedIdSet.has(item.id)
+  );
+  const visibleEarlyItems = showAllEarly
+    ? extraEarlyItems
+    : extraEarlyItems.slice(0, 6);
 
   const todayDoneCount = day
     ? day.trackableIds.filter((id) => completedSet.has(id)).length
@@ -73,18 +83,25 @@ export function TodayView({
           </div>
 
           {day && !schedule.todaySkipped && (
-            <span
-              className={`font-mono-tech text-[10px] md:text-[11px] px-2 py-0.5 border rounded-[2px] shrink-0 ${
-                isTodayGoalLocked
-                  ? 'border-[var(--border-strong)] bg-[var(--accent-teal)] text-[#F2ECE0] stamp-enter'
-                  : 'border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)]'
-              }`}
-            >
-              <strong>
-                {todayDoneCount} / {todayTotalCount}
-              </strong>{' '}
-              {unitNoun}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              {schedule.daysAhead > 0 && (
+                <span className="font-mono-tech text-[10px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 border border-[var(--accent-amber)] bg-[var(--bg-paper)] text-[var(--accent-amber)] rounded-[2px]">
+                  EST. FINISH: -{schedule.daysAhead} DAY{schedule.daysAhead > 1 ? 'S' : ''} AHEAD
+                </span>
+              )}
+              <span
+                className={`font-mono-tech text-[10px] md:text-[11px] px-2 py-0.5 border rounded-[2px] ${
+                  isTodayGoalLocked
+                    ? 'border-[var(--border-strong)] bg-[var(--accent-teal)] text-[#F2ECE0] stamp-enter'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)]'
+                }`}
+              >
+                <strong>
+                  {todayDoneCount} / {todayTotalCount}
+                </strong>{' '}
+                {unitNoun}
+              </span>
+            </div>
           )}
         </div>
 
@@ -171,9 +188,13 @@ export function TodayView({
           </div>
           {pushedBonusItems.map((item) => {
             if (item.kind === 'video') {
+              const isDone = completedSet.has(item.video.id);
+              const badgeDate = formatBadgeDate(
+                progress.completed_dates?.[item.video.id] ?? schedule.todayStr
+              );
               return (
                 <div key={`bonus-${item.id}`} className="relative border-b border-[var(--border-hairline)] last:border-b-0">
-                  <div className="px-3.5 pt-2 flex items-center gap-2 font-mono-tech text-[9px] font-bold uppercase tracking-[0.08em]">
+                  <div className="px-3.5 pt-2 flex flex-wrap items-center gap-2 font-mono-tech text-[9px] font-bold uppercase tracking-[0.08em]">
                     <span className="px-1.5 py-0.5 bg-[var(--accent-terracotta)] text-[#F2ECE0] rounded-[2px]">
                       BONUS PUSH
                     </span>
@@ -184,8 +205,9 @@ export function TodayView({
                   </div>
                   <TaskRow
                     video={item.video}
-                    isCompleted={completedSet.has(item.video.id)}
+                    isCompleted={isDone}
                     needsRevision={revisionSet.has(item.video.id)}
+                    completedEarlyLabel={isDone ? `COMPLETED EARLY • ${badgeDate}` : undefined}
                     onToggleComplete={() => onToggleComplete(item.video.id, true)}
                     onToggleRevision={() => onToggleRevision(item.video.id)}
                   />
@@ -195,6 +217,9 @@ export function TodayView({
 
             if (item.kind === 'supp_video') {
               const done = completedSet.has(item.suppVideo.id);
+              const badgeDate = formatBadgeDate(
+                progress.completed_dates?.[item.suppVideo.id] ?? schedule.todayStr
+              );
               return (
                 <div
                   key={`bonus-${item.id}`}
@@ -218,6 +243,11 @@ export function TodayView({
                         <span className="px-1.5 py-0.5 border border-[var(--accent-amber)] text-[var(--accent-amber)] bg-[var(--bg-paper)] rounded-[2px]">
                           +75 BONUS XP
                         </span>
+                        {done && (
+                          <span className="px-1.5 py-0.5 border border-[var(--accent-teal)] text-[var(--accent-teal)] bg-[var(--bg-panel)] rounded-[2px]">
+                            COMPLETED EARLY • {badgeDate}
+                          </span>
+                        )}
                       </div>
                       <a
                         href={item.suppVideo.youtubeUrl}
@@ -249,6 +279,9 @@ export function TodayView({
             }
 
             const done = completedSet.has(item.drill.id);
+            const badgeDate = formatBadgeDate(
+              progress.completed_dates?.[item.drill.id] ?? schedule.todayStr
+            );
             return (
               <div
                 key={`bonus-${item.id}`}
@@ -271,6 +304,11 @@ export function TodayView({
                     <span className="px-1.5 py-0.5 border border-[var(--accent-amber)] text-[var(--accent-amber)] bg-[var(--bg-paper)] rounded-[2px]">
                       +75 BONUS XP
                     </span>
+                    {done && (
+                      <span className="px-1.5 py-0.5 border border-[var(--accent-teal)] text-[var(--accent-teal)] bg-[var(--bg-panel)] rounded-[2px]">
+                        COMPLETED EARLY • {badgeDate}
+                      </span>
+                    )}
                     <span className="text-[var(--ink-secondary)]">{item.sourceDayTitle}</span>
                   </div>
                   <span
@@ -350,7 +388,7 @@ export function TodayView({
             {day.customDay.subtitle}
           </div>
 
-          {day.customDay.video && (
+          {day.customDay.video && day.trackableIds.includes(day.customDay.video.id) && (
             <div className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-hover)] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <input
@@ -447,6 +485,7 @@ export function TodayView({
           <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-espresso)] text-[var(--ink-espresso-text)] font-mono-tech text-[11px]">
             CHECKPOINT // {day.oopPitStop.subtitle}
           </div>
+          {day.trackableIds.includes(day.oopPitStop.video.id) && (
           <div className="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-hover)] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <input
@@ -474,6 +513,7 @@ export function TodayView({
               {day.oopPitStop.video.durationFormatted}
             </span>
           </div>
+          )}
           {day.oopPitStop.checklist.map((item, i) => {
             const done = completedSet.has(item.id);
             return (
@@ -571,6 +611,93 @@ export function TodayView({
           ) : (
             <div className="p-5 font-mono-tech text-[12px] text-[var(--ink-secondary)]">
               Zero pending revision items for this cycle. Use this slot to benchmark runtime on earlier LeetCode problems.
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Extra Tasks Completed Early Today & Anchored Here (via Roadmap / Catch-up) */}
+      {extraEarlyItems.length > 0 && (
+        <div className="border-t border-[var(--border-strong)] bg-[var(--bg-done)]">
+          <div className="px-4 py-2 border-b border-[var(--border-hairline)] bg-[var(--bg-panel)] flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px]">
+            <span className="font-bold uppercase tracking-[0.1em] text-[var(--accent-teal)]">
+              ANCHORED EARLY TO {formatBadgeDate(schedule.todayStr)} ({extraEarlyItems.length})
+            </span>
+            <span className="text-[var(--ink-secondary)]">
+              FUTURE QUEUE COMPRESSED AUTOMATICALLY
+            </span>
+          </div>
+
+          {visibleEarlyItems.map((item) => {
+            if (item.kind === 'video' && item.video) {
+              return (
+                <TaskRow
+                  key={`early-${item.id}`}
+                  video={item.video}
+                  isCompleted={completedSet.has(item.id)}
+                  needsRevision={revisionSet.has(item.id)}
+                  completedEarlyLabel={`COMPLETED EARLY • ${formatBadgeDate(item.completedDate)}`}
+                  onToggleComplete={() => onToggleComplete(item.id)}
+                  onToggleRevision={() => onToggleRevision(item.id)}
+                />
+              );
+            }
+
+            return (
+              <div
+                key={`early-${item.id}`}
+                className="flex items-start gap-3 px-4 py-3 border-b border-[var(--border-hairline)] last:border-b-0 bg-[var(--bg-done)]"
+              >
+                <input
+                  type="checkbox"
+                  checked={completedSet.has(item.id)}
+                  onChange={() => onToggleComplete(item.id)}
+                  aria-label={`Uncheck ${item.title}`}
+                  className="draft-checkbox mt-0.5"
+                />
+                <div className="flex flex-col gap-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-tech text-[9px] font-bold uppercase tracking-[0.06em] px-1.5 py-0.5 border border-[var(--accent-teal)] bg-[var(--bg-panel)] text-[var(--accent-teal)] rounded-[2px]">
+                      COMPLETED EARLY • {formatBadgeDate(item.completedDate)}
+                    </span>
+                    <span className="font-heading text-[13px] font-semibold line-through text-[var(--ink-secondary)]">
+                      {item.title}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[10px]">
+                    <a
+                      href={item.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--ink-primary)] hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)] rounded-[2px]"
+                    >
+                      Watch Lecture ↗
+                    </a>
+                    <a
+                      href={item.leetcodeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 border border-[var(--accent-teal)] bg-[var(--bg-paper)] text-[var(--accent-teal)] hover:bg-[var(--accent-teal)] hover:text-[var(--ink-inverted)] rounded-[2px] font-semibold"
+                    >
+                      {item.questionTitle} ↗
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          {extraEarlyItems.length > 6 && (
+            <div className="px-4 py-2 bg-[var(--bg-panel)] border-t border-[var(--border-hairline)] flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllEarly((prev) => !prev)}
+                className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.08em] px-3 py-1 border border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:bg-[var(--ink-primary)] hover:text-[var(--ink-inverted)] rounded-[2px] cursor-pointer"
+              >
+                {showAllEarly
+                  ? 'Collapse Early Completions ▴'
+                  : `+ Show All ${extraEarlyItems.length} Completed-Early Items ▾`}
+              </button>
             </div>
           )}
         </div>
