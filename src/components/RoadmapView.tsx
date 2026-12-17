@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { formatShortDate, type ScheduleSummary } from '../lib/scheduler';
+import { formatBadgeDate, formatShortDate, type ScheduleSummary } from '../lib/scheduler';
 import type { CurriculumData, PhaseId, UserProgressState } from '../types/curriculum';
 import { TaskRow } from './TaskRow';
 
@@ -49,6 +49,15 @@ export function RoadmapView({
       if (
         day.title.toLowerCase().includes(q) ||
         day.topic.toLowerCase().includes(q)
+      ) {
+        return true;
+      }
+      if (
+        day.earlyCompletedItems.some(
+          (e) =>
+            e.title.toLowerCase().includes(q) ||
+            e.questionTitle.toLowerCase().includes(q)
+        )
       ) {
         return true;
       }
@@ -310,11 +319,15 @@ export function RoadmapView({
                       className={`px-1.5 py-0.5 text-[10px] font-bold rounded-[2px] border ${
                         day.isToday
                           ? 'border-[var(--border-strong)] bg-[var(--accent-terracotta)] text-[#F2ECE0]'
+                          : day.dayType === 'anchored_log'
+                          ? 'border-[var(--accent-teal)] bg-[var(--bg-panel)] text-[var(--accent-teal)]'
                           : 'border-[var(--border-strong)] bg-[var(--bg-paper)] text-[var(--ink-primary)]'
                       }`}
                     >
                       {day.isToday
                         ? 'TODAY'
+                        : day.dayType === 'anchored_log'
+                        ? 'LOCKED'
                         : `D${String(day.planIndex).padStart(2, '0')}`}
                     </span>
                     <span className={day.isToday ? 'text-[var(--ink-espresso-muted)]' : 'text-[var(--ink-secondary)]'}>
@@ -323,6 +336,11 @@ export function RoadmapView({
                     <span className="font-heading font-semibold text-[13px]">
                       {day.title}
                     </span>
+                    {day.earlyCompletedItems.length > 0 && day.dayType !== 'anchored_log' && (
+                      <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] border border-[var(--accent-amber)] bg-[var(--bg-paper)] text-[var(--accent-amber)] rounded-[2px]">
+                        +{day.earlyCompletedItems.length} EARLY
+                      </span>
+                    )}
                     {day.dayType === 'oop' && (
                       <span className="px-1.5 py-0.5 text-[9px] uppercase tracking-[0.08em] bg-[var(--accent-terracotta)] text-[#F2ECE0] rounded-[2px]">
                         OOP PIT STOP
@@ -339,6 +357,9 @@ export function RoadmapView({
                   <div className="flex items-center gap-3 font-mono-tech text-[11px]">
                     <span>
                       {doneCount}/{totalCount}
+                      {day.dayType !== 'anchored_log' && day.earlyCompletedItems.length > 0
+                        ? ` (+${day.earlyCompletedItems.length})`
+                        : ''}
                     </span>
                     <span className="text-[10px]">{isOpen ? '[-]' : '[+]'}</span>
                   </div>
@@ -360,7 +381,7 @@ export function RoadmapView({
 
                     {day.dayType === 'warmup' && day.customDay && (
                       <div className="px-4 py-2.5 flex flex-col gap-2">
-                        {day.customDay.video && (
+                        {day.customDay.video && day.trackableIds.includes(day.customDay.video.id) && (
                           <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--border-hairline)]">
                             <div className="flex items-center gap-2.5">
                               <input
@@ -427,6 +448,7 @@ export function RoadmapView({
 
                     {day.dayType === 'oop' && day.oopPitStop && (
                       <div className="px-4 py-2.5 flex flex-col gap-2 font-mono-tech text-[11px]">
+                        {day.trackableIds.includes(day.oopPitStop.video.id) && (
                         <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--border-hairline)]">
                           <div className="flex items-center gap-2.5">
                             <input
@@ -451,6 +473,7 @@ export function RoadmapView({
                             {day.oopPitStop.video.durationFormatted}
                           </span>
                         </div>
+                        )}
                         {day.oopPitStop.checklist.map((c) => (
                           <div key={c.id} className="flex items-start gap-2.5">
                             <input
@@ -513,6 +536,80 @@ export function RoadmapView({
                             {day.subtitle}
                           </div>
                         )}
+                      </div>
+                    )}
+                    {day.earlyCompletedItems.length > 0 && (
+                      <div
+                        className={
+                          day.dayType === 'anchored_log'
+                            ? ''
+                            : 'border-t border-[var(--border-hairline)] bg-[var(--bg-done)]'
+                        }
+                      >
+                        {day.dayType !== 'anchored_log' && (
+                          <div className="px-4 py-1.5 border-b border-[var(--border-hairline)] bg-[var(--bg-panel)] font-mono-tech text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--accent-teal)]">
+                            ANCHORED EARLY TO {formatBadgeDate(day.date)} ({day.earlyCompletedItems.length})
+                          </div>
+                        )}
+                        {day.earlyCompletedItems.map((item) => {
+                          const badgeText =
+                            day.dayType === 'anchored_log'
+                              ? `COMPLETED • ${formatBadgeDate(item.completedDate)}`
+                              : `COMPLETED EARLY • ${formatBadgeDate(item.completedDate)}`;
+
+                          if (item.kind === 'video' && item.video) {
+                            return (
+                              <TaskRow
+                                key={`rm-early-${day.date}-${item.id}`}
+                                video={item.video}
+                                isCompleted={completedSet.has(item.id)}
+                                needsRevision={revisionSet.has(item.id)}
+                                completedEarlyLabel={badgeText}
+                                onToggleComplete={() => onToggleComplete(item.id)}
+                                onToggleRevision={() => onToggleRevision(item.id)}
+                              />
+                            );
+                          }
+
+                          return (
+                            <div
+                              key={`rm-early-${day.date}-${item.id}`}
+                              className="flex items-start gap-2.5 px-4 py-2.5 border-b border-[var(--border-hairline)] last:border-b-0 font-mono-tech text-[11px]"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={completedSet.has(item.id)}
+                                onChange={() => onToggleComplete(item.id)}
+                                aria-label={`Toggle ${item.title}`}
+                                className="draft-checkbox mt-0.5"
+                              />
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase border border-[var(--accent-teal)] bg-[var(--bg-panel)] text-[var(--accent-teal)] rounded-[2px]">
+                                  {badgeText}
+                                </span>
+                                <span className="line-through text-[var(--ink-secondary)] font-semibold">
+                                  {item.title}
+                                </span>
+                                <a
+                                  href={item.youtubeUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-1.5 py-0.5 text-[10px] border border-[var(--border-hairline)] bg-[var(--bg-panel)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] rounded-[2px]"
+                                >
+                                  YT ↗
+                                </a>
+                                <a
+                                  href={item.leetcodeUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-1.5 py-0.5 text-[10px] border border-[var(--accent-teal)] bg-[var(--bg-paper)] text-[var(--accent-teal)] hover:bg-[var(--accent-teal)] hover:text-[var(--ink-inverted)] rounded-[2px]"
+                                >
+                                  {item.questionTitle} ↗
+                                </a>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
