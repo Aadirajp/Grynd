@@ -139,6 +139,72 @@ export function App() {
       if (!resolved && cand && cand.id === id) {
         resolved = cand;
       }
+      if (!resolved) {
+        const directVideo = curriculum.videos.find((vid) => vid.id === id);
+        if (directVideo) {
+          resolved = {
+            id: directVideo.id,
+            kind: 'video',
+            sourceDayIndex: 0,
+            sourceDayTitle: directVideo.topic,
+            video: directVideo,
+          };
+        } else {
+          for (const w of curriculum.warmupDays) {
+            if (w.video?.id === id) {
+              const firstDrill = w.drills[0];
+              resolved = {
+                id,
+                kind: 'supp_video',
+                sourceDayIndex: w.dayNumber,
+                sourceDayTitle: w.title,
+                suppVideo: w.video,
+                topic: w.topic,
+                leetcodeUrl: firstDrill?.leetcodeUrl ?? 'https://leetcode.com/problemset/',
+                questionTitle: firstDrill?.questionTitle ?? 'LeetCode Practice',
+              };
+              break;
+            }
+            const dr = w.drills.find((d) => d.id === id);
+            if (dr) {
+              resolved = {
+                id: dr.id,
+                kind: 'drill',
+                sourceDayIndex: w.dayNumber,
+                sourceDayTitle: w.title,
+                drill: dr,
+                topic: w.topic,
+              };
+              break;
+            }
+          }
+          if (!resolved && curriculum.oopPitStop.video.id === id) {
+            const firstCheck = curriculum.oopPitStop.checklist[0];
+            resolved = {
+              id,
+              kind: 'supp_video',
+              sourceDayIndex: 0,
+              sourceDayTitle: curriculum.oopPitStop.title,
+              suppVideo: curriculum.oopPitStop.video,
+              topic: curriculum.oopPitStop.topic,
+              leetcodeUrl: firstCheck?.leetcodeUrl ?? 'https://leetcode.com/problems/design-linked-list/',
+              questionTitle: firstCheck?.questionTitle ?? 'LC #707: Design Linked List',
+            };
+          } else if (!resolved) {
+            const ch = curriculum.oopPitStop.checklist.find((c) => c.id === id);
+            if (ch) {
+              resolved = {
+                id: ch.id,
+                kind: 'drill',
+                sourceDayIndex: 0,
+                sourceDayTitle: curriculum.oopPitStop.title,
+                drill: ch,
+                topic: curriculum.oopPitStop.topic,
+              };
+            }
+          }
+        }
+      }
       if (resolved) {
         items.push(resolved);
         seen.push(id);
