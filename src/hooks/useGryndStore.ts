@@ -64,6 +64,7 @@ function hasPendingFlag(userId?: string | null): boolean {
 export function getDefaultProgress(): UserProgressState {
   return {
     completed_ids: [],
+    completed_dates: {},
     revision_ids: [],
     skipped_dates: [],
     daily_load: 3,
@@ -71,12 +72,33 @@ export function getDefaultProgress(): UserProgressState {
   };
 }
 
+function sanitizeCompletedDates(
+  rawDates: unknown,
+  completedSet: Set<string>
+): Record<string, string> {
+  if (!rawDates || typeof rawDates !== 'object' || Array.isArray(rawDates)) {
+    return {};
+  }
+  const clean: Record<string, string> = {};
+  for (const [k, v] of Object.entries(rawDates as Record<string, unknown>)) {
+    if (completedSet.has(k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      clean[k] = v;
+    }
+  }
+  return clean;
+}
+
 function sanitizeProgress(raw: Partial<UserProgressState> | null | undefined): UserProgressState {
   const def = getDefaultProgress();
   if (!raw || typeof raw !== 'object') return def;
   const load = raw.daily_load === 2 || raw.daily_load === 3 || raw.daily_load === 4 ? raw.daily_load : 3;
+  const completedIds = Array.isArray(raw.completed_ids)
+    ? Array.from(new Set(raw.completed_ids.map(String)))
+    : [];
+  const completedSet = new Set(completedIds);
   return {
-    completed_ids: Array.isArray(raw.completed_ids) ? Array.from(new Set(raw.completed_ids.map(String))) : [],
+    completed_ids: completedIds,
+    completed_dates: sanitizeCompletedDates(raw.completed_dates, completedSet),
     revision_ids: Array.isArray(raw.revision_ids) ? Array.from(new Set(raw.revision_ids.map(String))) : [],
     skipped_dates: Array.isArray(raw.skipped_dates) ? Array.from(new Set(raw.skipped_dates.map(String))) : [],
     daily_load: load,
@@ -318,14 +340,29 @@ export function useGryndStore(): GryndStore {
 
       try {
         lastLocalWriteAtRef.current = Date.now();
-        const { error } = await supabase.from('user_progress').upsert({
+        let { error } = await supabase.from('user_progress').upsert({
           user_id: targetUserId,
           completed_ids: state.completed_ids,
+          completed_dates: state.completed_dates,
           revision_ids: state.revision_ids,
           skipped_dates: state.skipped_dates,
           daily_load: state.daily_load,
           start_date: state.start_date,
         });
+
+        // Graceful fallback if the Supabase table hasn't added completed_dates column yet
+        if (error && error.message?.includes('completed_dates')) {
+          const fallback = await supabase.from('user_progress').upsert({
+            user_id: targetUserId,
+            completed_ids: state.completed_ids,
+            revision_ids: state.revision_ids,
+            skipped_dates: state.skipped_dates,
+            daily_load: state.daily_load,
+            start_date: state.start_date,
+          });
+          error = fallback.error;
+        }
+
         if (error) {
           setPendingFlag(true, targetUserId);
           setSyncStatus('OFFLINE');
@@ -371,11 +408,23 @@ export function useGryndStore(): GryndStore {
           return;
         }
 
-        const { data, error } = await supabase
+        let { data, error } = await supabase
           .from('user_progress')
-          .select('completed_ids, revision_ids, skipped_dates, daily_load, start_date')
+          .select('completed_ids, completed_dates, revision_ids, skipped_dates, daily_load, start_date')
           .eq('user_id', userId)
           .maybeSingle();
+
+        if (error && error.message?.includes('completed_dates')) {
+          const fallback = await supabase
+            .from('user_progress')
+            .select('completed_ids, revision_ids, skipped_dates, daily_load, start_date')
+            .eq('user_id', userId)
+            .maybeSingle();
+          data = fallback.data
+            ? { ...fallback.data, completed_dates: localSnapshot.completed_dates }
+            : null;
+          error = fallback.error;
+        }
 
         if (cancelled) return;
         if (error) {
@@ -385,7 +434,15 @@ export function useGryndStore(): GryndStore {
         }
 
         if (data) {
-          const cloud = sanitizeProgress(data as Partial<UserProgressState>);
+          const rawCloud = data as Partial<UserProgressState>;
+          const mergedRaw: Partial<UserProgressState> = {
+            ...rawCloud,
+            completed_dates:
+              rawCloud.completed_dates && typeof rawCloud.completed_dates === 'object'
+                ? rawCloud.completed_dates
+                : localSnapshot.completed_dates,
+          };
+          const cloud = sanitizeProgress(mergedRaw);
           setProgress(cloud);
           saveLocalProgress(cloud, userId);
           setSyncStatus('SYNCED');
@@ -436,7 +493,14 @@ export function useGryndStore(): GryndStore {
           }
           const incoming = payload.new as Partial<UserProgressState> | undefined;
           if (!incoming || !Array.isArray(incoming.completed_ids)) return;
-          const next = sanitizeProgress(incoming);
+          const fallbackDates = loadLocalProgress(userId).completed_dates;
+          const next = sanitizeProgress({
+            ...incoming,
+            completed_dates:
+              incoming.completed_dates && typeof incoming.completed_dates === 'object'
+                ? incoming.completed_dates
+                : fallbackDates,
+          });
           setProgress(next);
           saveLocalProgress(next, userId);
           setSyncStatus('SYNCED');
@@ -541,11 +605,18 @@ export function useGryndStore(): GryndStore {
 
       persistProgress((prev) => {
         const exists = prev.completed_ids.includes(id);
+        const nextDates = { ...prev.completed_dates };
+        if (exists) {
+          delete nextDates[id];
+        } else {
+          nextDates[id] = todayStr;
+        }
         return {
           ...prev,
           completed_ids: exists
             ? prev.completed_ids.filter((x) => x !== id)
             : [...prev.completed_ids, id],
+          completed_dates: nextDates,
         };
       });
     },
@@ -566,12 +637,21 @@ export function useGryndStore(): GryndStore {
       if (ids.length === 0) return;
       playCheckpointSeal(sfxEnabled);
       emitStamp('CATCH-UP LOCKED', `${ids.length} UNITS RECORDED`, 'espresso');
-      persistProgress((prev) => ({
-        ...prev,
-        completed_ids: Array.from(new Set([...prev.completed_ids, ...ids])),
-      }));
+      persistProgress((prev) => {
+        const nextDates = { ...prev.completed_dates };
+        for (const id of ids) {
+          if (!nextDates[id]) {
+            nextDates[id] = todayStr;
+          }
+        }
+        return {
+          ...prev,
+          completed_ids: Array.from(new Set([...prev.completed_ids, ...ids])),
+          completed_dates: nextDates,
+        };
+      });
     },
-    [sfxEnabled, emitStamp, persistProgress]
+    [sfxEnabled, todayStr, emitStamp, persistProgress]
   );
 
   const toggleRevision = useCallback(
