@@ -13,6 +13,8 @@ export interface ExpeditionSummary {
   reviseCount: number;
   comebackCount: number;
   bonusCount: number;
+  focusSessionsCount: number;
+  focusMinutesTotal: number;
   rankTitle: string;
   checkpoints: RidgeCheckpoint[];
   latestClearedCheckpoint: RidgeCheckpoint | null;
@@ -99,6 +101,18 @@ export function computeExpeditionSummary(
     }
   }
 
+  // Deep-work Focus Timer sessions: +25 XP per logged focus block
+  let focusSessionsCount = 0;
+  let focusMinutesTotal = 0;
+  for (const entry of Object.values(progress.focus_logs ?? {})) {
+    if (!entry) continue;
+    const sess = Number(entry.sessions) || 0;
+    const mins = Number(entry.minutes) || 0;
+    focusSessionsCount += sess;
+    focusMinutesTotal += mins;
+    totalXp += sess * 25;
+  }
+
   const checkpoints: RidgeCheckpoint[] = RIDGE_CHECKPOINTS.map((cp) => ({
     key: cp.key,
     thresholdPct: cp.thresholdPct,
@@ -116,6 +130,8 @@ export function computeExpeditionSummary(
     reviseCount,
     comebackCount: comebackIds.length,
     bonusCount,
+    focusSessionsCount,
+    focusMinutesTotal,
     rankTitle: getExpeditionRank(elevationPercent),
     checkpoints,
     latestClearedCheckpoint,
