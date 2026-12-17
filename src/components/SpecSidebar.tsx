@@ -1,7 +1,9 @@
 import { formatHoursMinutes, formatShortDate, type ScheduleSummary } from '../lib/scheduler';
 import type { ExpeditionSummary } from '../lib/gamification';
 import type { ThemeMode } from '../hooks/useTheme';
+import type { FocusTimerController, LinkableTaskOption } from '../hooks/useFocusTimer';
 import type { DailyLoad, ViewMode } from '../types/curriculum';
+import { FocusTimerPanel } from './FocusTimerPanel';
 
 interface SpecSidebarProps {
   theme: ThemeMode;
@@ -20,6 +22,10 @@ interface SpecSidebarProps {
   isSignedIn: boolean;
   isSupabaseEnabled: boolean;
   onSignOut: () => void;
+  focusTimer: FocusTimerController;
+  linkableTasks: LinkableTaskOption[];
+  todayFocusMinutes: number;
+  todayFocusSessions: number;
 }
 
 export function SpecSidebar({
@@ -39,6 +45,10 @@ export function SpecSidebar({
   isSignedIn,
   isSupabaseEnabled,
   onSignOut,
+  focusTimer,
+  linkableTasks,
+  todayFocusMinutes,
+  todayFocusSessions,
 }: SpecSidebarProps) {
   const remainingVideos = Math.max(
     0,
@@ -87,6 +97,14 @@ export function SpecSidebar({
           </span>
         </div>
       </div>
+
+      {/* Dedicated Focus Timer Block in Right Column */}
+      <FocusTimerPanel
+        timer={focusTimer}
+        linkableTasks={linkableTasks}
+        todayFocusMinutes={todayFocusMinutes}
+        todayFocusSessions={todayFocusSessions}
+      />
 
       {/* Segmented Control Groups */}
       <div className="border border-[var(--border-strong)] rounded-[3px] bg-[var(--bg-elevated)] p-3.5 flex flex-col gap-3.5">
