@@ -16,6 +16,7 @@ const curriculum = curriculumJson as CurriculumData;
 function makeProgress(overrides: Partial<UserProgressState> = {}): UserProgressState {
   return {
     completed_ids: [],
+    completed_dates: {},
     revision_ids: [],
     skipped_dates: [],
     daily_load: 3,
@@ -212,5 +213,110 @@ describe('GRYND Scheduler Engine', () => {
     const secondBonus = getNextBonusCandidate(curriculum, schedule, progress, [firstBonus!.id]);
     expect(secondBonus).not.toBeNull();
     expect(secondBonus!.id).toBe(curriculum.warmupDays[1].drills[0].id);
+  });
+
+  it('anchors extra tasks completed today onto todayStr and compresses future days with zero ghost gaps', () => {
+    const base = buildSchedule(curriculum, makeProgress(), '2026-12-17');
+    const day1Ids = [
+      curriculum.warmupDays[0].video.id,
+      ...curriculum.warmupDays[0].drills.map((d) => d.id),
+    ];
+    // Complete all of Day 1 PLUS all of Day 2 AND Videos #1–#4 on 2026-12-17
+    const day2Ids = [
+      curriculum.warmupDays[1].video.id,
+      ...curriculum.warmupDays[1].drills.map((d) => d.id),
+    ];
+    const extraVideos = ['v-001', 'v-002', 'v-003', 'v-004'];
+    const allDoneToday = [...day1Ids, ...day2Ids, ...extraVideos];
+    const completedDates = Object.fromEntries(allDoneToday.map((id) => [id, '2026-12-17']));
+
+    const compressed = buildSchedule(
+      curriculum,
+      makeProgress({ completed_ids: allDoneToday, completed_dates: completedDates }),
+      '2026-12-17'
+    );
+
+    // Day 1 on 2026-12-17 holds Day 1 base + Day 2 items + Videos #1-#4 anchored to 2026-12-17
+    expect(compressed.todayDay?.date).toBe('2026-12-17');
+    expect(compressed.todayDay?.earlyCompletedItems.map((i) => i.id)).toEqual([
+      ...day2Ids,
+      ...extraVideos,
+    ]);
+
+    // Tomorrow (2026-12-18) skips completed Day 2 and jumps straight to Warm-Up Day 03
+    expect(compressed.days[1].date).toBe('2026-12-18');
+    expect(compressed.days[1].customDay?.id).toBe('warmup-day-3');
+
+    // First learn day (2026-12-19) skips v-001..v-004 and packs #5-#7 cleanly at daily_load = 3
+    expect(compressed.days[2].date).toBe('2026-12-19');
+    expect(compressed.days[2].dayType).toBe('learn');
+    expect(compressed.days[2].videos.map((v) => v.index)).toEqual([5, 6, 7]);
+
+    // EST. FINISH pulls earlier relative to baseline
+    expect(compressed.estimatedFinishDate < base.estimatedFinishDate).toBe(true);
+    expect(compressed.daysAhead).toBeGreaterThanOrEqual(2);
+  });
+
+  it('re-enters an unchecked item cleanly back into the uncompleted queue and updates EST. FINISH', () => {
+    const day1Ids = [
+      curriculum.warmupDays[0].video.id,
+      ...curriculum.warmupDays[0].drills.map((d) => d.id),
+    ];
+    const allIds = [...day1Ids, 'v-001', 'v-002', 'v-003'];
+    const datesWithV2 = Object.fromEntries(allIds.map((id) => [id, '2026-12-17']));
+    const sChecked = buildSchedule(
+      curriculum,
+      makeProgress({ completed_ids: allIds, completed_dates: datesWithV2 }),
+      '2026-12-17'
+    );
+
+    // First learn day starts at #4 when #1..#3 were done
+    const learnWith3 = sChecked.days.find((d) => d.dayType === 'learn');
+    expect(learnWith3?.videos.map((v) => v.index)).toEqual([4, 5, 6]);
+
+    // Now uncheck v-002 (remove from completed_ids and completed_dates)
+    const datesWithoutV2 = { ...datesWithV2 };
+    delete datesWithoutV2['v-002'];
+    const sUnchecked = buildSchedule(
+      curriculum,
+      makeProgress({
+        completed_ids: allIds.filter((id) => id !== 'v-002'),
+        completed_dates: datesWithoutV2,
+      }),
+      '2026-12-17'
+    );
+
+    const learnAfterUncheck = sUnchecked.days.find((d) => d.dayType === 'learn');
+    expect(learnAfterUncheck?.videos.map((v) => v.index)).toEqual([2, 4, 5]);
+  });
+
+  it('preserves historical anchored days on past calendar dates when opening on the next day', () => {
+    const day1Ids = [
+      curriculum.warmupDays[0].video.id,
+      ...curriculum.warmupDays[0].drills.map((d) => d.id),
+    ];
+    const day2Ids = [
+      curriculum.warmupDays[1].video.id,
+      ...curriculum.warmupDays[1].drills.map((d) => d.id),
+    ];
+    const doneOnDec17 = [...day1Ids, ...day2Ids, 'v-001'];
+    const completedDates = Object.fromEntries(doneOnDec17.map((id) => [id, '2026-12-17']));
+
+    // User opens GRYND on 2026-12-18 (next day)
+    const nextDaySchedule = buildSchedule(
+      curriculum,
+      makeProgress({ completed_ids: doneOnDec17, completed_dates: completedDates }),
+      '2026-12-18'
+    );
+
+    // Dec 17 stays anchored with all 13 items completed on Dec 17
+    expect(nextDaySchedule.days[0].date).toBe('2026-12-17');
+    expect(nextDaySchedule.days[0].dayType).toBe('anchored_log');
+    expect(nextDaySchedule.days[0].trackableIds).toHaveLength(doneOnDec17.length);
+
+    // Today (2026-12-18) is Warm-Up Day 03, followed by Sessions #2-#4 on Dec 19
+    expect(nextDaySchedule.todayDay?.date).toBe('2026-12-18');
+    expect(nextDaySchedule.todayDay?.customDay?.id).toBe('warmup-day-3');
+    expect(nextDaySchedule.days[2].videos.map((v) => v.index)).toEqual([2, 3, 4]);
   });
 });
