@@ -17,6 +17,7 @@ function makeProgress(overrides: Partial<UserProgressState> = {}): UserProgressS
   return {
     completed_ids: [],
     completed_dates: {},
+    focus_logs: {},
     revision_ids: [],
     skipped_dates: [],
     daily_load: 3,
@@ -318,5 +319,23 @@ describe('GRYND Scheduler Engine', () => {
     expect(nextDaySchedule.todayDay?.date).toBe('2026-12-18');
     expect(nextDaySchedule.todayDay?.customDay?.id).toBe('warmup-day-3');
     expect(nextDaySchedule.days[2].videos.map((v) => v.index)).toEqual([2, 3, 4]);
+  });
+
+  it('awards +25 XP per logged focus session and summarizes focus totals', () => {
+    const exp = computeExpeditionSummary(
+      curriculum,
+      makeProgress({
+        focus_logs: {
+          '2026-12-16': { minutes: 50, sessions: 2 },
+          '2026-12-17': { minutes: 25, sessions: 1 },
+        },
+      }),
+      0,
+      [],
+      []
+    );
+    expect(exp.focusSessionsCount).toBe(3);
+    expect(exp.focusMinutesTotal).toBe(75);
+    expect(exp.totalXp).toBe(75);
   });
 });
